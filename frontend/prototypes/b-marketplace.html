@@ -1,0 +1,2484 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落槌 · 样式 B · 市集</title>
+<style>
+:root{
+  --canvas:#fbf9f5;
+  --surface:#ffffff;
+  --ink:#1b1916;
+  --body:#46413a;
+  --muted:#8b8377;
+  --line:#e9e2d6;
+  --line-strong:#d8cfc0;
+  --accent:#d8482a;
+  --accent-dark:#b6371b;
+  --accent-soft:#fceee9;
+  --green:#2f7d5d;
+  --green-soft:#e8f3ed;
+  --radius:22px;
+  --shadow:0 2px 4px rgba(27,25,22,.02), 0 12px 28px -12px rgba(27,25,22,.14);
+  --shadow-hover:0 3px 6px rgba(27,25,22,.03), 0 24px 48px -20px rgba(27,25,22,.24);
+  --sans:"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-gutter:stable}
+body{background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:#fff}
+html{scrollbar-width:thin;scrollbar-color:rgba(27,25,22,.2) transparent}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(27,25,22,.16);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(27,25,22,.36);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+input:focus,textarea:focus,select:focus{outline:none}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.shell{max-width:1440px;margin:0 auto;padding-left:clamp(20px,4vw,56px);padding-right:clamp(20px,4vw,56px)}
+
+/* header */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(251,249,245,.97);border-bottom:1px solid transparent;transition:box-shadow .4s var(--ease),border-color .4s var(--ease)}
+.topbar.is-stuck{border-bottom-color:var(--line);box-shadow:0 8px 30px -20px rgba(27,25,22,.3)}
+.topbar-inner{display:flex;align-items:center;gap:22px;height:74px}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.brand-mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brand-name{font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1;display:block}
+.brand-name span{color:inherit}
+.brand small{display:block;font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:5px;font-weight:500}
+
+.search-pill{flex:1;max-width:560px;display:flex;align-items:center;height:46px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 8px rgba(27,25,22,.04);padding:0 6px 0 18px;transition:box-shadow .3s,border-color .3s}
+.search-pill:focus-within{border-color:var(--line-strong);box-shadow:0 10px 24px -12px rgba(27,25,22,.28)}
+.search-pill svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.8;flex-shrink:0}
+.search-pill input{flex:1;padding:0 10px;font-size:13.5px}
+.search-pill input::placeholder{color:var(--muted)}
+.search-pill .divider{width:1px;height:20px;background:var(--line)}
+.search-pill .where{padding:0 22px 0 12px;font-size:12.5px;color:var(--body);white-space:nowrap;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8377' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center/11px;cursor:pointer;outline:none}
+.search-pill .go{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex-shrink:0;transition:background .3s,transform .3s}
+.search-pill .go:hover{background:var(--accent-dark);transform:scale(1.05)}
+.search-pill .go svg{stroke:#fff;width:14px;height:14px}
+
+.head-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+.top-links{display:flex;align-items:center;gap:18px;margin-right:6px}
+.top-links button{font-size:13px;font-weight:500;color:var(--body);transition:color .25s}
+.top-links button:hover{color:var(--accent)}
+.role-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:500;color:var(--body);transition:.3s}
+.role-chip:hover{border-color:var(--line-strong)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 22px;font-size:13.5px;font-weight:600;transition:transform .3s var(--ease),background .3s,box-shadow .3s,border-color .3s}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 20px -12px rgba(216,72,42,.8)}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-1px);box-shadow:0 16px 26px -14px rgba(216,72,42,.9)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000;transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line-strong);color:var(--ink);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--ink);transform:translateY(-1px)}
+.btn.sm{padding:9px 16px;font-size:12px}
+.btn.block{width:100%}
+
+/* hero */
+.hero{padding-block:28px 8px}
+.hero-card{position:relative;border-radius:32px;overflow:hidden;min-height:clamp(420px,58vh,600px);display:flex;align-items:flex-end;isolation:isolate;background:#d9d2c5}
+.hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;z-index:-2;will-change:transform}
+.hero-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(20,16,12,.78) 0%,rgba(20,16,12,.42) 46%,rgba(20,16,12,.05) 72%),linear-gradient(180deg,rgba(20,16,12,.28) 0%,rgba(20,16,12,0) 34%,rgba(20,16,12,.66) 100%)}
+.hero-content{position:relative;padding:clamp(28px,4vw,58px);width:100%;display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(10px);border-radius:999px;padding:7px 14px;font-size:11px;font-weight:500;letter-spacing:.08em;margin-bottom:20px}
+.hero-badge i{width:6px;height:6px;border-radius:50%;background:#7ee2b8;box-shadow:0 0 0 4px rgba(126,226,184,.25)}
+.hero h1{color:#fff;font-size:clamp(34px,4.3vw,58px);line-height:1.18;font-weight:700;letter-spacing:-.03em;max-width:16ch}
+.hero h1 em{font-style:normal;color:#fff;background:linear-gradient(transparent 76%,rgba(216,72,42,.9) 76%,rgba(216,72,42,.9) 92%,transparent 92%)}
+.hero p{color:rgba(255,255,255,.82);font-size:14px;margin-top:16px;max-width:44ch;line-height:1.8}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.hero-cta .btn-primary{box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.hero-cta .btn-light{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+.hero-cta .btn-light:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.hero-stats{display:flex;gap:10px}
+.hero-stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);border-radius:18px;padding:16px 20px;color:#fff;min-width:112px}
+.hero-stat b{display:block;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.hero-stat span{font-size:10.5px;letter-spacing:.1em;color:rgba(255,255,255,.72)}
+
+/* trust */
+.trust{display:flex;align-items:center;gap:clamp(18px,3vw,44px);padding-block:22px;color:var(--muted);font-size:13px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.trust div{display:flex;align-items:center;gap:8px}
+.trust svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trust b{color:var(--ink);font-weight:600}
+
+/* section */
+.section{padding-block:clamp(44px,6vw,76px)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.kicker{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:22px;height:1.5px;background:var(--accent)}
+h2.title{font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.section-head p{color:var(--muted);font-size:14px;max-width:36ch;line-height:1.8}
+
+/* chips */
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 0 26px}
+.chip{padding:10px 17px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:500;color:var(--body);transition:.3s var(--ease);display:flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 8px 18px -10px rgba(27,25,22,.6)}
+.chip b{font-size:11px;font-weight:600;opacity:.6}
+.chip.on b{opacity:.85}
+.chips .spacer{flex:1}
+.chip.select{border-style:dashed;gap:8px}
+.chip.select svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+select.chip{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8377' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px;outline:none}
+.result-line{font-size:13px;color:var(--muted);margin:-10px 0 20px}
+.empty-board{grid-column:1/-1;padding:64px 20px;text-align:center;background:var(--surface);border-radius:22px;box-shadow:var(--shadow)}
+.empty-board p{color:var(--muted);font-size:14px;margin-bottom:16px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,26px)}
+.card{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;position:relative;transition:box-shadow .45s var(--ease),transform .45s var(--ease);will-change:transform}
+.card:hover{box-shadow:var(--shadow-hover);transform:translateY(-5px)}
+.card-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#eee}
+.card-media img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.card:hover .card-media img{transform:scale(1.06)}
+.card-media .badge{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:10.5px;font-weight:600;backdrop-filter:blur(10px);background:rgba(255,255,255,.9);color:var(--ink)}
+.card-media .badge.live{background:rgba(216,72,42,.94);color:#fff}
+.card-media .badge.live i{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.8s infinite}
+.card-media .badge.sold{background:rgba(27,25,22,.86);color:#fff}
+.card-media .badge.upcoming{background:rgba(255,255,255,.92);color:var(--body)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.heart{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;transition:transform .3s,background .3s}
+.heart svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.8;transition:.3s}
+.heart:hover{transform:scale(1.08)}
+.heart.on svg{fill:var(--accent);stroke:var(--accent);transform:scale(1.15)}
+.card-body{padding:16px 18px 18px}
+.card h3{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.45}
+.card-meta{color:var(--muted);font-size:13.5px;margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card-meta i{font-style:normal;opacity:.45}
+.card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.price small{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:3px}
+.price b{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.price b em{font-style:normal;font-size:14px;font-weight:600;margin-right:1px}
+.price .step{font-size:12px;color:var(--muted);margin-top:3px}
+.timer{display:flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-dark);padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9}
+.timer.dim{background:#f4f1ea;color:var(--muted)}
+
+/* detail */
+.detail{padding-block:26px 90px}
+.crumbs{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:18px}
+.crumbs button{color:var(--muted);display:flex;align-items:center;gap:4px}
+.crumbs button:hover{color:var(--ink)}
+.crumbs svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,.75fr);gap:clamp(24px,3.5vw,48px);align-items:start}
+.gallery-main{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/3;background:#eee}
+.gallery-main img{width:100%;height:100%;object-fit:cover}
+.gallery-main .count{position:absolute;right:14px;bottom:14px;background:rgba(27,25,22,.7);color:#fff;font-size:12.5px;padding:6px 13px;border-radius:999px;backdrop-filter:blur(6px);letter-spacing:.04em}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 18px -8px rgba(27,25,22,.4);opacity:0;transition:opacity .3s,transform .3s}
+.gallery-main:hover .gal-nav{opacity:1}
+.gal-nav:hover{transform:translateY(-50%) scale(1.06)}
+.gal-nav svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2.2}
+.gal-nav.prev{left:14px}
+.gal-nav.next{right:14px}
+.thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}
+.thumb{border-radius:14px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;opacity:.65;border:2px solid transparent;transition:.3s;padding:0;position:relative}
+.thumb:hover{opacity:1}
+.thumb.on{opacity:1;border-color:var(--accent)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.img-count{position:absolute;right:12px;bottom:12px;background:rgba(27,25,22,.72);color:#fff;font-size:11px;padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px);display:flex;align-items:center;gap:5px}
+.img-count svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.detail-info{margin-top:34px;background:var(--surface);border-radius:24px;padding:clamp(22px,3vw,34px);box-shadow:var(--shadow)}.detail-info h1{font-size:clamp(24px,2.4vw,32px);font-weight:700;letter-spacing:-.025em;line-height:1.3}
+.detail-addr{color:var(--muted);font-size:14.5px;margin-top:9px;display:flex;align-items:center;gap:7px}
+.detail-addr svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.specs span{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--muted);margin-bottom:6px}
+.specs b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.about{color:var(--body);font-size:15px;line-height:1.95;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.about strong{display:block;font-size:13px;letter-spacing:.06em;color:var(--ink);margin-bottom:10px}
+.history-block{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.history-block h4{font-size:13px;letter-spacing:.08em;color:var(--ink);margin-bottom:14px;font-weight:600}
+.bid-line{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f4f0e9;font-size:14.5px}
+.bid-line:last-child{border:none}
+.bid-avatar{width:30px;height:30px;border-radius:50%;background:#f0ece4;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--body);flex-shrink:0}
+.bid-line.top .bid-avatar{background:var(--accent-soft);color:var(--accent)}
+.bid-line .who{flex:1;color:var(--body)}
+.bid-line .who small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.bid-line .amt{font-weight:600;font-variant-numeric:tabular-nums}
+.bid-line.top .amt{color:var(--accent)}
+
+/* bid card */
+.bid-card{position:sticky;top:96px;background:var(--surface);border-radius:26px;padding:clamp(22px,2.6vw,30px);box-shadow:0 4px 10px -6px rgba(27,25,22,.1),0 30px 60px -30px rgba(27,25,22,.3);border:1px solid #f1ece3}
+.bid-card .status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark)}
+.status-pill i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+.lot-tag{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.bid-label{font-size:12.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.bid-price{font-size:clamp(38px,4.4vw,50px);font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
+.bid-price em{font-style:normal;font-size:22px;font-weight:600;letter-spacing:0;margin-right:2px}
+.bid-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.leader-inline{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+.leader-inline .bid-avatar{width:22px;height:22px;font-size:10px;background:var(--accent-soft);color:var(--accent)}
+.countdown-box{margin-top:16px;background:#faf7f1;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.countdown-box span.lbl{font-size:12px;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:3px}
+.countdown-box b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.countdown-box .dot-live{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(216,72,42,.12)}
+.bid-form{margin-top:18px}
+.bid-field{display:flex;align-items:center;border:1.5px solid var(--line-strong);border-radius:14px;padding:0 14px;transition:border-color .3s,box-shadow .3s;background:#fff}
+.bid-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(216,72,42,.08)}
+.bid-field span{font-weight:600;color:var(--muted)}
+.bid-field input{flex:1;padding:14px 9px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;width:100%;background:transparent}
+.bid-field input::placeholder{font-size:14px;font-weight:400;color:#b3aa9c}
+.bid-quick{display:flex;gap:6px;margin-top:8px}
+.bid-quick button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;color:var(--body);font-weight:500;transition:.3s}
+.bid-quick button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.bid-form .btn{margin-top:10px;padding:14px}
+.bid-note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:10px;display:flex;gap:6px}
+.bid-note svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;margin-top:3px}
+
+/* publish */
+.page-head{padding-block:34px 6px}
+.page-head h1{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;margin-top:6px}
+.page-head p{color:var(--muted);font-size:13.5px;margin-top:10px;max-width:52ch;line-height:1.8}
+.publish-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.7fr);gap:clamp(22px,3vw,40px);align-items:start;margin-top:30px}
+.form-card{background:var(--surface);border-radius:26px;padding:clamp(22px,3vw,36px);box-shadow:var(--shadow)}
+.form-section + .form-section{margin-top:28px;padding-top:26px;border-top:1px solid var(--line)}
+.form-section h3{font-size:14px;letter-spacing:.05em;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.form-section h3 i{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;color:var(--muted);font-weight:500}
+.field input,.field textarea{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;background:#fdfcfa;transition:.3s;width:100%}
+.field input:focus,.field textarea:focus{border-color:var(--accent);background:#fff;outline:none;box-shadow:0 0 0 4px rgba(216,72,42,.07)}
+.field input::placeholder{color:#b3aa9c}
+.field textarea{resize:vertical;min-height:80px}
+.img-editor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px;transition:.25s;border-radius:14px}
+.img-editor.is-drag{outline:2px dashed var(--accent);outline-offset:5px;background:var(--accent-soft)}
+.img-item{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f4f1ea}
+.img-item img{width:100%;height:100%;object-fit:cover}
+.img-item .cover-tag{position:absolute;left:6px;top:6px;background:var(--ink);color:#fff;font-size:9.5px;padding:2px 7px;border-radius:999px;letter-spacing:.04em}
+.img-item button{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--ink);font-size:14px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.img-item button:hover{background:var(--accent);color:#fff}
+.img-add{aspect-ratio:4/3;border:1.5px dashed var(--line-strong);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--muted);transition:.25s;background:transparent}
+.img-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.img-add svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.img-hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.form-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;flex-wrap:wrap}
+.form-actions p{font-size:11.5px;color:var(--muted);max-width:36ch}
+.preview-card{position:sticky;top:96px}
+.preview-card .card{box-shadow:var(--shadow);pointer-events:none}
+.preview-label{font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.preview-label::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.checklist{margin-top:22px;background:var(--surface);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.checklist h4{font-size:12px;letter-spacing:.08em;margin-bottom:12px}
+.checklist ul{list-style:none}
+.checklist li{list-style:none;display:flex;gap:10px;font-size:12px;color:var(--muted);line-height:1.75;padding:7px 0}
+.checklist li svg{width:15px;height:15px;stroke:var(--green);fill:none;stroke-width:2.2;flex-shrink:0;margin-top:3px}
+
+/* seller */
+.seller-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 10px}
+.seller-stat{background:var(--surface);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.seller-stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.seller-stat span{font-size:11.5px;color:var(--muted)}
+.seller-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.seller-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:22px;align-items:center;background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.seller-row img{width:100%;aspect-ratio:4/3;border-radius:12px;object-fit:cover}
+.seller-row h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.seller-row .meta{font-size:12.5px;color:var(--muted);margin-top:5px}
+.reject-note{font-size:12.5px;color:var(--accent-dark);background:var(--accent-soft);border-radius:8px;padding:7px 10px;margin-top:8px;display:inline-block}
+.seller-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:108px}
+.seller-empty{padding:50px 20px;text-align:center;background:var(--surface);border-radius:20px;color:var(--muted);font-size:13px}
+.seller-subhead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:36px 0 4px}
+.seller-subhead h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.status-pill.pending,.status-pill.withdrawn{background:#f4f1ea;color:var(--muted)}
+.status-pill.rejected{background:var(--accent-soft);color:var(--accent-dark)}
+.status-pill.sold{background:var(--green-soft);color:var(--green)}
+.edit-banner{background:var(--accent-soft);color:var(--accent-dark);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.role-pick{display:flex;gap:10px;margin-top:8px}
+.role-pick label{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:9px;align-items:center;font-size:13.5px;cursor:pointer;transition:.25s}
+.role-pick input{width:auto;accent-color:var(--accent);padding:0;border:0;background:none;flex:0 0 auto}
+.role-pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
+
+/* user center */
+.profile{display:flex;align-items:center;gap:18px;background:var(--surface);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin-top:22px;flex-wrap:wrap}
+.profile-name{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.profile-meta{font-size:12.5px;color:var(--muted);margin-top:5px}
+.profile-stats{display:flex;gap:30px;margin-left:auto}
+.profile-stats b{display:block;font-size:22px;font-weight:700;line-height:1.1;margin-bottom:4px}
+.profile-stats span{font-size:11.5px;color:var(--muted)}
+.user-links{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.user-link{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);transition:.3s;text-align:left;min-width:170px}
+.user-link:hover{border-color:var(--accent);transform:translateY(-2px)}
+.user-link b{font-size:26px;font-weight:700;line-height:1}
+.user-link span{font-size:13.5px;color:var(--body);font-weight:500}
+.user-link em{font-style:normal;font-size:12px;color:var(--muted);margin-left:auto}
+.trade-block{margin-top:26px;background:var(--surface);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.trade-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.trade-head h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.trade-head span{font-size:12.5px;color:var(--muted)}
+.trade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trade-card{border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;background:#fdfcfa;transition:.3s;display:flex;flex-direction:column;gap:6px}
+.trade-card:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px)}
+.trade-card b{font-size:26px;font-weight:700;line-height:1}
+.trade-card span{font-size:14.5px;font-weight:600}
+.trade-card em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.watch-list{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.watch-row{display:grid;grid-template-columns:210px minmax(0,1fr) 230px;gap:22px;align-items:stretch;background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.watch-media{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#eee;align-self:start;width:100%;min-width:0}
+.watch-media img{width:100%;height:100%;object-fit:cover}
+.watch-media .badge{left:10px;top:10px}
+.watch-info{padding:4px 0}
+.watch-info h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.watch-info .meta{font-size:13px;color:var(--muted);margin-top:7px}
+.watch-quote{border-left:1px solid var(--line);padding:2px 0 2px 20px;display:flex;flex-direction:column;justify-content:center}
+.watch-quote .q-label{font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.watch-quote .q-price{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+.watch-quote .q-price em{font-style:normal;font-size:15px;font-weight:600;margin-right:2px}
+.watch-quote .q-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.watch-quote .q-time{font-size:14px;font-weight:700;color:var(--accent-dark);margin-top:6px;font-variant-numeric:tabular-nums}
+.watch-quote .q-meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+.watch-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.user-tabs{padding:16px 0 22px}
+.user-tabs .chips{padding:0}
+.tab-sep{width:1px;height:20px;background:var(--line);margin:0 5px}
+.tab-label{font-size:11px;letter-spacing:.14em;color:var(--muted);margin-right:2px}
+.user-empty{padding:60px 20px;text-align:center;background:var(--surface);border-radius:22px;box-shadow:var(--shadow)}
+.user-empty h3{font-size:18px;font-weight:600;margin-bottom:8px}
+.user-empty p{font-size:13px;color:var(--muted);margin-bottom:18px}
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:12.5px;color:var(--muted)}
+.hist-list{display:flex;flex-direction:column;gap:12px}
+.hist-row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--surface);border-radius:18px;padding:12px;box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .3s,transform .3s}
+.hist-row:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.hist-row img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.hist-row h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.hist-row .meta{font-size:12.5px;color:var(--muted);margin-top:5px}
+.hist-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hist-time{font-size:11.5px;color:var(--muted)}
+
+/* review */
+.review-list{display:flex;flex-direction:column;gap:16px;margin-top:26px}
+.review-row{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:clamp(16px,2.4vw,30px);align-items:center;background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--shadow);transition:box-shadow .4s,transform .4s}
+.review-row:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.review-img{aspect-ratio:4/3;border-radius:14px;overflow:hidden}
+.review-img img{width:100%;height:100%;object-fit:cover}
+.review-row h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.review-row .meta{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.85}
+.review-tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:4px 10px;border-radius:999px;background:#f5f2ec;color:var(--body)}
+.tag.warn{background:#fff3e6;color:#a25a12}
+.review-actions{display:flex;flex-direction:column;gap:8px}
+.reject-box{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding-top:10px}
+.reject-box input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;background:#fdfcfa}
+.reject-box input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px rgba(216,72,42,.07)}
+.review-modal{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:24px;background:rgba(27,25,22,.46);backdrop-filter:blur(8px)}
+.review-modal.open{display:grid}
+.review-dialog{position:relative;width:min(980px,100%);max-height:90vh;overflow:auto;display:grid;grid-template-columns:1.02fr .98fr;background:var(--surface);border-radius:24px;box-shadow:0 40px 100px -44px rgba(27,25,22,.6)}
+.rm-media{background:#eee;min-height:460px}
+.rm-media img{width:100%;height:100%;min-height:460px;object-fit:cover;display:block}
+.rm-body{padding:clamp(24px,3vw,40px)}
+.rm-body h2{font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.35;letter-spacing:-.02em;margin-top:10px}
+.rm-addr{font-size:13px;line-height:1.85;color:var(--muted);margin-top:10px}
+.rm-specs{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.rm-specs span{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.rm-specs b{display:block;margin-top:6px;font-size:15px;font-weight:600;color:var(--ink)}
+.rm-note{font-size:12px;line-height:1.9;color:var(--muted);margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.rm-close{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:var(--shadow)}
+.rm-close:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:820px){.review-dialog{grid-template-columns:1fr}.rm-media,.rm-media img{min-height:220px}}
+
+/* login */
+.login-wrap{min-height:calc(100svh - 78px);display:grid;place-items:center;padding-block:32px 60px}
+.login-card{width:min(980px,100%);display:grid;grid-template-columns:1.02fr .98fr;background:var(--surface);border-radius:30px;overflow:hidden;box-shadow:0 40px 90px -50px rgba(27,25,22,.45);border:1px solid #f1ece3}
+.login-photo{position:relative;min-height:460px;overflow:hidden;background:#ddd}
+.login-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.login-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(190deg,rgba(20,16,12,.05) 30%,rgba(20,16,12,.78))}
+.login-photo-text{position:absolute;left:30px;right:30px;bottom:28px;color:#fff;z-index:1}
+.login-photo-text .k{display:inline-flex;gap:8px;align-items:center;font-size:10.5px;letter-spacing:.2em;color:rgba(255,255,255,.75);margin-bottom:12px}
+.login-photo-text h2{font-size:25px;line-height:1.45;font-weight:600;letter-spacing:-.01em}
+.login-photo-text p{font-size:12px;color:rgba(255,255,255,.7);margin-top:10px}
+.login-form-side{padding:clamp(28px,3.4vw,46px);display:flex;flex-direction:column;justify-content:center}
+.login-form-side h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.login-form-side > p{color:var(--muted);font-size:12.5px;margin-top:8px;margin-bottom:24px}
+.login-form-side .field{margin-bottom:14px}
+.login-form-side .btn{margin-top:6px}
+.demo-box{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.demo-box > span{font-size:10.5px;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.demo-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.demo-chips button{padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--body);transition:.3s}
+.demo-chips button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.login-foot{font-size:11.5px;color:var(--muted);margin-top:16px}
+.login-foot button{color:var(--accent);font-weight:600}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#f4f1ea;padding:2px 6px;border-radius:5px}
+
+/* footer */
+.footer{border-top:1px solid var(--line);padding-block:38px 30px;margin-top:40px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:11.5px}
+.footer-brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);font-size:14px}
+
+/* switcher */
+.switcher{position:fixed;left:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:3px;padding:5px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 40px -22px rgba(27,25,22,.4);opacity:.55;transition:opacity .25s}
+.switcher:hover{opacity:1}
+.switcher a{font-size:11px;padding:8px 0;border-radius:999px;color:var(--muted);white-space:nowrap;max-width:0;opacity:0;overflow:hidden;transition:max-width .4s var(--ease),padding .4s var(--ease),opacity .25s,background .3s,color .3s}
+.switcher:hover a,.switcher:focus-within a{max-width:110px;padding:8px 14px;opacity:1}
+.switcher a:hover{color:var(--ink)}
+.switcher a.on{background:var(--ink);color:#fff;font-weight:600}
+.switcher .lbl{font-size:9.5px;letter-spacing:.14em;color:var(--muted);padding:0 8px 0 10px}
+html.static *{transition:none!important;animation:none!important}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:70;background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-size:12.5px;box-shadow:0 20px 40px -18px rgba(0,0,0,.5);opacity:0;pointer-events:none;white-space:nowrap}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-stats{display:none}
+  .review-row{grid-template-columns:130px 1fr}
+  .review-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end}
+  .search-pill{display:none}
+}
+@media (max-width:780px){
+  .detail-grid{grid-template-columns:1fr}
+  .bid-card{position:static}
+  .seller-row{grid-template-columns:110px minmax(0,1fr)}
+  .seller-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end}
+  .seller-stats{grid-template-columns:repeat(2,1fr)}
+  .hist-row{grid-template-columns:90px minmax(0,1fr)}
+  .hist-right{grid-column:1/-1;flex-direction:row;justify-content:flex-end}
+  .profile-stats{margin-left:0;width:100%;justify-content:space-between}
+  .user-links{margin-left:0;width:100%}
+  .watch-row{grid-template-columns:110px minmax(0,1fr);gap:14px}
+  .watch-media{aspect-ratio:4/3}
+  .watch-quote{grid-column:1/-1;border-left:none;border-top:1px solid var(--line);padding:12px 0 0}
+  .publish-grid{grid-template-columns:1fr}
+  .preview-card{position:static;order:-1}
+  .login-card{grid-template-columns:1fr}
+  .login-photo{min-height:220px}
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .brand small{display:none}
+  .hero-content{grid-template-columns:1fr}
+  .specs{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .review-row{grid-template-columns:1fr}
+  .switcher{left:12px;bottom:12px}
+}
+@media (max-width:480px){
+  .trade-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="#" data-go="catalog">
+      <span><span class="brand-name">落<span>槌</span></span><small>PROPERTY AUCTION</small></span>
+    </a>
+    <form class="search-pill" id="searchForm" role="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" placeholder="搜索小区、户型或地址" aria-label="搜索房源">
+      <span class="divider"></span>
+      <select class="where" id="areaSelect" aria-label="面积筛选">
+        <option value="any">任意面积</option>
+        <option value="0-60">60 ㎡以下</option>
+        <option value="60-100">60–100 ㎡</option>
+        <option value="100-150">100–150 ㎡</option>
+        <option value="150-9999">150 ㎡以上</option>
+      </select>
+      <button class="go" type="submit" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </form>
+    <div class="head-actions">
+      <nav class="top-links">
+        <button data-go="seller">卖方中心</button>
+        <button data-go="review">审核台</button>
+        <button data-go="user">我的</button>
+      </nav>
+      <button class="btn btn-primary sm" id="sessionBtn" data-go="login">登录</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="footer">
+  <div class="shell footer-inner">
+    <span class="footer-brand">落槌</span>
+    <span>商品房竞拍 · 公开竞价</span>
+    <span>北京时间 GMT+8</span>
+  </div>
+</footer>
+
+<div class="switcher">
+  <span class="lbl">风格</span>
+  <a href="a-auction-house.html">A · 拍卖行</a>
+  <a href="b-marketplace.html" class="on">B · 市集</a>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/gsap.min.js"></script>
+<script src="assets/ScrollTrigger.min.js"></script>
+<script src="api-bridge.js"></script>
+<script>
+const { gsap } = window;
+gsap.registerPlugin(ScrollTrigger);
+const STATIC = new URLSearchParams(location.search).has("static");
+if (STATIC) document.documentElement.classList.add("static");
+
+let LOTS = [
+  { id:7, no:"07", title:"春和苑 · 12 号楼 301 室", community:"春和苑", address:"春和路 18 号 十二栋 一单元 301", area:89.5, layout:"三室两厅",
+    start:1000000, step:10000, price:1240000, leader:"买家 A", phase:"OPEN", ends:2*3600+47*60+12, bids:14, img:"assets/img/lot-04.jpg" },
+  { id:6, no:"06", title:"云栖里 · 3 号楼 1802 室", community:"云栖里", address:"云栖街 9 号 三栋 1802", area:126.0, layout:"四室两厅",
+    start:1860000, step:20000, price:1980000, leader:"买家 B", phase:"OPEN", ends:5*3600+12*60+40, bids:9, img:"assets/img/lot-05.jpg" },
+  { id:5, no:"05", title:"临江序 · 2 号楼 902 室", community:"临江序", address:"滨江大道 66 号 二栋 902", area:143.2, layout:"四室两厅",
+    start:2400000, step:50000, price:null, leader:null, phase:"UPCOMING", ends:26*3600+3*60, bids:0, img:"assets/img/lot-02.jpg" },
+  { id:4, no:"04", title:"青芜小筑 · 6 号楼 502 室", community:"青芜小筑", address:"青芜路 5 号 六栋 502", area:72.8, layout:"两室一厅",
+    start:760000, step:5000, price:905000, leader:"买家 A", phase:"SOLD", ends:0, bids:21, img:"assets/img/lot-03.jpg" },
+  { id:3, no:"03", title:"观澜庭 · 8 号楼 1201 室", community:"观澜庭", address:"观澜街 21 号 八栋 1201", area:98.4, layout:"三室两厅",
+    start:1320000, step:10000, price:null, leader:null, phase:"UNSOLD", ends:0, bids:0, img:"assets/img/lot-06.jpg" },
+  { id:2, no:"02", title:"松间里 · 1 号楼 404 室", community:"松间里", address:"松间路 3 号 一栋 404", area:84.0, layout:"两室两厅",
+    start:980000, step:10000, price:null, leader:null, phase:"UPCOMING", ends:0, bids:0, img:"assets/img/lot-01.jpg" },
+];
+
+let HISTORY = [
+  { who:"买家 B", at:"14:03:11", amt:1240000 },
+  { who:"买家 A", at:"14:02:46", amt:1230000 },
+  { who:"买家 B", at:"14:02:12", amt:1220000 },
+  { who:"买家 A", at:"14:01:30", amt:1210000 },
+  { who:"买家 B", at:"14:00:58", amt:1200000 },
+];
+
+let PENDING = [
+  { no:"08", title:"春和苑 · 14 号楼 602 室", address:"春和路 18 号 十四栋 602", area:110.6, layout:"三室两厅", start:1400000, step:20000, img:"assets/img/lot-05.jpg", seller:"seller_demo", note:"超过 48 小时未处置" },
+  { no:"09", title:"云栖里 · 5 号楼 1501 室", address:"云栖街 9 号 五栋 1501", area:132.0, layout:"四室两厅", start:2050000, step:30000, img:"assets/img/lot-04.jpg", seller:"seller_demo", note:"新提交" },
+];
+
+const fmt = new Intl.NumberFormat("zh-CN");
+const yuan = (n) => "¥" + fmt.format(n);
+const pad = (n) => String(n).padStart(2, "0");
+function inputDate(offsetMs) {
+  const d = new Date(Date.now() + offsetMs);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function localInput(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fileToImage(file, maxSide = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      } catch (error) {
+        URL.revokeObjectURL(url);
+        reject(error);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("image decode failed"));
+    };
+    image.src = url;
+  });
+}
+const cd = (t) => `${pad(Math.floor(t/3600))}:${pad(Math.floor(t%3600/60))}:${pad(t%60)}`;
+const PHASE = { OPEN:"竞拍中", UPCOMING:"即将开拍", SOLD:"已成交", UNSOLD:"已流拍", PENDING:"待审核", REJECTED:"已驳回", WITHDRAWN:"已撤销" };
+
+let SELLER_LISTINGS = [
+  { listingId:12, auctionId:7, no:"07", title:"春和苑 · 12 号楼 301 室", community:"春和苑", address:"春和路 18 号 十二栋 一单元 301", area:89.5, layout:"三室两厅", start:1000000, step:10000, phase:"OPEN", price:1240000, bids:14, img:"assets/img/lot-04.jpg" },
+  { listingId:13, auctionId:8, no:"08", title:"春和苑 · 14 号楼 602 室", community:"春和苑", address:"春和路 18 号 十四栋 602", area:110.6, layout:"三室两厅", start:1400000, step:20000, phase:"PENDING", price:null, bids:0, img:"assets/img/lot-05.jpg" },
+  { listingId:14, auctionId:9, no:"09", title:"云栖里 · 5 号楼 1501 室", community:"云栖里", address:"云栖街 9 号 五栋 1501", area:132.0, layout:"四室两厅", start:2050000, step:30000, phase:"REJECTED", price:null, bids:0, reason:"请补充单元号与产权证编号", img:"assets/img/lot-04.jpg" },
+  { listingId:10, auctionId:4, no:"04", title:"青芜小筑 · 6 号楼 502 室", community:"青芜小筑", address:"青芜路 5 号 六栋 502", area:72.8, layout:"两室一厅", start:760000, step:5000, phase:"SOLD", price:905000, bids:21, img:"assets/img/lot-03.jpg" },
+  { listingId:15, auctionId:11, no:"11", title:"松间里 · 2 号楼 701 室", community:"松间里", address:"松间路 3 号 二栋 701", area:91.0, layout:"三室两厅", start:1050000, step:10000, phase:"WITHDRAWN", price:null, bids:0, img:"assets/img/lot-01.jpg" },
+];
+const PUBLISHED = LOTS.filter((l) => ["OPEN", "UPCOMING"].includes(l.phase));
+let PURCHASES = [];
+const LISTINGS_KEY = "auction:demo:listings";
+let userListings = storageRead(LISTINGS_KEY, []);
+function saveUserListings() { storageWrite(LISTINGS_KEY, userListings); }
+function allSellerListings() {
+  const own = new Set(userListings.map((l) => l.listingId));
+  return [...userListings, ...SELLER_LISTINGS.filter((l) => !own.has(l.listingId))];
+}
+function nextListingId() {
+  return Math.max(100, ...allSellerListings().map((l) => l.listingId)) + 1;
+}
+function nextAuctionId() {
+  return Math.max(100, ...allSellerListings().map((l) => l.auctionId)) + 1;
+}
+function sanitizeUserListings() {
+  let changed = false;
+  const validSrc = (src) => typeof src === "string" && (src.startsWith("data:") || src.startsWith("http") || src.startsWith("assets/"));
+  userListings = userListings.map((l) => {
+    const next = { ...l };
+    const limits = { start: 100_000_000, step: 1_000_000, area: 10_000 };
+    for (const key of ["start", "step", "area"]) {
+      const value = Number(next[key]);
+      if (!Number.isFinite(value) || value <= 0 || value > limits[key]) {
+        next[key] = key === "area" ? 80 : key === "start" ? 1_000_000 : 10_000;
+        changed = true;
+      } else {
+        next[key] = value;
+      }
+    }
+    if (!validSrc(next.img)) {
+      next.img = "assets/img/lot-04.jpg";
+      changed = true;
+    }
+    if (Array.isArray(next.images)) {
+      const images = next.images.filter(validSrc);
+      if (!images.length) images.push(next.img);
+      if (images.length !== next.images.length) changed = true;
+      next.images = images;
+    }
+    if (next.price === undefined) {
+      next.price = null;
+      changed = true;
+    }
+    return next;
+  });
+  if (changed) saveUserListings();
+}
+sanitizeUserListings();
+function allLots() {
+  const now = Date.now();
+  const visible = userListings
+    .filter((l) => ["UPCOMING", "OPEN", "SOLD", "UNSOLD"].includes(l.phase))
+    .map((l) => {
+      const endTs = l.endAt ? new Date(l.endAt).getTime() : now + 3600_000;
+      return {
+        id: l.auctionId,
+        no: l.no,
+        title: l.title,
+        community: l.community,
+        address: l.address,
+        area: l.area,
+        layout: l.layout,
+        start: l.start,
+        step: l.step,
+        price: l.price ?? null,
+        leader: l.price != null ? "买家 A" : null,
+        phase: l.phase,
+        ends: Math.max(0, Math.round((endTs - now) / 1000)),
+        bids: l.bids ?? 0,
+        img: l.img,
+        images: l.images,
+      };
+    });
+  return [...visible, ...LOTS];
+}
+let editTarget = null;
+let currentLotId = 7;
+
+function storageRead(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function storageWrite(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+let favorites = new Set(storageRead("auction:demo:favs", [6]));
+let history = storageRead("auction:demo:history", [
+  { id: 7, at: Date.now() - 1000 * 60 * 32 },
+  { id: 4, at: Date.now() - 1000 * 60 * 60 * 3 },
+]);
+const isFav = (id) => favorites.has(Number(id));
+function saveFavs() { storageWrite("auction:demo:favs", [...favorites]); }
+function saveHistory() { storageWrite("auction:demo:history", history); }
+function toggleFavorite(id) {
+  id = Number(id);
+  if (favorites.has(id)) favorites.delete(id);
+  else favorites.add(id);
+  saveFavs();
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach((btn) => btn.classList.toggle("on", isFav(id)));
+  return isFav(id);
+}
+function recordView(id) {
+  id = Number(id);
+  history = [{ id, at: Date.now() }, ...history.filter((h) => h.id !== id)].slice(0, 12);
+  saveHistory();
+}
+function viewTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60_000) return "刚刚浏览";
+  if (diff < 3600_000) return `${Math.floor(diff / 60_000)} 分钟前`;
+  if (diff < 86400_000) return `${Math.floor(diff / 3600_000)} 小时前`;
+  return new Intl.DateTimeFormat("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ts));
+}
+async function openDetail(id) {
+  currentLotId = Number(id) || 7;
+  recordView(currentLotId);
+  if (window.AuctionAPI && SESSION) {
+    try {
+      applyDetail(await AuctionAPI.detail(currentLotId));
+      await loadBidHistory(currentLotId);
+    } catch (error) {
+      toast(error.message);
+      return;
+    }
+  }
+  if (route === "detail") render();
+  else navigate("detail");
+}
+
+let route = "catalog";
+let timer;
+
+const app = document.getElementById("app");
+const topbar = document.getElementById("topbar");
+const toastEl = document.getElementById("toast");
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  gsap.killTweensOf(toastEl);
+  gsap.fromTo(toastEl, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: "power2.out" });
+  gsap.to(toastEl, { opacity: 0, y: 16, delay: 2.4, duration: .4 });
+}
+
+const ICON = {
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>',
+  image:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4-4-7 7"/></svg>',
+};
+
+const ALL_IMAGES = ["lot-04","lot-05","lot-02","lot-06","lot-01","lot-03"].map((n) => `assets/img/${n}.jpg`);
+function galleryFor(lot) {
+  if (Array.isArray(lot.images) && lot.images.length) return lot.images.slice(0, 6);
+  const rest = ALL_IMAGES.filter((src) => src !== lot.img);
+  return [lot.img, ...rest.slice(0, 5)];
+}
+
+/* ---------- backend session & data mapping ---------- */
+let SESSION = null;
+const API_ROUTES = { seller: ["SELLER"], review: ["REVIEWER"], publish: ["SELLER"] };
+
+function roleLabel(role) {
+  return ({ SELLER: "卖方", REVIEWER: "审核员", BIDDER: "竞买人" })[role] || "访客";
+}
+function roleHome(role) {
+  return ({ SELLER: "seller", REVIEWER: "review", BIDDER: "catalog" })[role] || "catalog";
+}
+function uiPhase(phase) {
+  return phase === "CLOSING" ? "OPEN" : phase;
+}
+function apiClock(value) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("zh-CN", {
+    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(new Date(value));
+}
+function toLot(raw, withLeader) {
+  const cover = AuctionAPI.imageFor(raw.auctionId, raw.imageUrl);
+  const end = raw.endAt ? new Date(raw.endAt).getTime() : Date.now() + 3600_000;
+  const start = raw.startAt ? new Date(raw.startAt).getTime() : Date.now();
+  return {
+    id: raw.auctionId,
+    no: String(raw.auctionId).padStart(2, "0"),
+    title: raw.title,
+    community: raw.community || "",
+    address: raw.address || raw.community || "",
+    area: Number(raw.area),
+    layout: raw.layout,
+    start: Number(raw.startPrice),
+    step: Number(raw.step),
+    price: raw.currentPrice == null ? null : Number(raw.currentPrice),
+    leader: withLeader && raw.leader ? raw.leader.displayName : null,
+    phase: uiPhase(raw.phase),
+    ends: Math.max(0, Math.round((end - Date.now()) / 1000)),
+    starts: Math.max(0, Math.round((start - Date.now()) / 1000)),
+    bids: AuctionAPI.bidCount(raw.auctionId),
+    img: cover,
+    images: AuctionAPI.imagesFor(raw.auctionId, cover),
+    minNext: raw.minNextPrice == null ? null : Number(raw.minNextPrice),
+    startAt: raw.startAt,
+    endAt: raw.endAt,
+  };
+}
+function toSellerListing(raw) {
+  const cover = AuctionAPI.imageFor(raw.auctionId, raw.imageUrl);
+  return {
+    listingId: raw.listingId,
+    auctionId: raw.auctionId,
+    no: String(raw.auctionId).padStart(2, "0"),
+    title: raw.title,
+    community: raw.community || "",
+    address: raw.address || "",
+    area: Number(raw.area),
+    layout: raw.layout,
+    start: Number(raw.startPrice),
+    step: Number(raw.step),
+    phase: uiPhase(raw.phase),
+    price: raw.currentPrice == null ? null : Number(raw.currentPrice),
+    bids: AuctionAPI.bidCount(raw.auctionId),
+    img: cover,
+    images: AuctionAPI.imagesFor(raw.auctionId, cover),
+    reason: raw.rejectReason || null,
+    startAt: raw.startAt,
+    endAt: raw.endAt,
+  };
+}
+function toPendingListing(raw) {
+  const cover = AuctionAPI.imageFor(raw.auctionId, raw.imageUrl);
+  return {
+    listingId: raw.listingId,
+    auctionId: raw.auctionId,
+    no: String(raw.auctionId).padStart(2, "0"),
+    title: raw.title,
+    community: raw.community || "",
+    address: raw.address || "",
+    area: Number(raw.area),
+    layout: raw.layout,
+    start: Number(raw.startPrice),
+    step: Number(raw.step),
+    phase: "PENDING",
+    price: null,
+    bids: 0,
+    img: cover,
+    images: AuctionAPI.imagesFor(raw.auctionId, cover),
+    seller: raw.sellerName || ("卖家 #" + raw.sellerId),
+    note: "待审核",
+    startAt: raw.startAt,
+    endAt: raw.endAt,
+  };
+}
+
+async function loadBackendData() {
+  if (!window.AuctionAPI) return;
+  SESSION = await AuctionAPI.session();
+  if (!SESSION) {
+    LOTS = [];
+    SELLER_LISTINGS = [];
+    PENDING = [];
+    PURCHASES = [];
+    userListings = [];
+    return;
+  }
+  const auctions = await AuctionAPI.listAuctions();
+  LOTS = auctions.map((item) => toLot(item));
+  await Promise.all(auctions.slice(0, 24).map(async (item) => {
+    try {
+      const rows = await AuctionAPI.bids(item.auctionId);
+      AuctionAPI.rememberBidCount(item.auctionId, rows.length);
+      const lot = LOTS.find((entry) => entry.id === item.auctionId);
+      if (lot) lot.bids = rows.length;
+    } catch {}
+  }));
+  if (SESSION.role === "SELLER") {
+    SELLER_LISTINGS = (await AuctionAPI.myListings()).map(toSellerListing);
+  } else {
+    SELLER_LISTINGS = [];
+  }
+  PENDING = SESSION.role === "REVIEWER"
+    ? (await AuctionAPI.pendingReviews()).map(toPendingListing)
+    : [];
+  PURCHASES = [];
+  if (SESSION.role === "BIDDER") {
+    const sold = LOTS.filter((lot) => lot.phase === "SOLD");
+    const details = await Promise.all(sold.map((lot) => AuctionAPI.detail(lot.id).catch(() => null)));
+    PURCHASES = details
+      .filter((detail) => detail && detail.result && detail.result.winner &&
+        Number(detail.result.winner.userId) === Number(SESSION.userId))
+      .map((detail) => ({
+        lotId: detail.auctionId,
+        price: Number(detail.result.finalPrice),
+        at: apiClock(detail.endAt),
+        seller: "—",
+      }));
+  }
+  userListings = [];
+}
+
+function syncSessionChrome() {
+  const button = document.getElementById("sessionBtn");
+  if (button) {
+    if (SESSION) {
+      button.textContent = SESSION.username;
+      button.dataset.logout = "1";
+      delete button.dataset.go;
+      button.title = "退出登录";
+    } else {
+      button.textContent = "登录";
+      button.dataset.go = "login";
+      delete button.dataset.logout;
+      button.title = "";
+    }
+  }
+  const seller = document.querySelector('.top-links [data-go="seller"]');
+  const review = document.querySelector('.top-links [data-go="review"]');
+  if (seller) seller.style.display = SESSION && SESSION.role === "SELLER" ? "" : "none";
+  if (review) review.style.display = SESSION && SESSION.role === "REVIEWER" ? "" : "none";
+}
+
+function applyDetail(detail) {
+  const lot = toLot(detail, true);
+  const index = LOTS.findIndex((entry) => entry.id === lot.id);
+  if (index >= 0) LOTS[index] = lot;
+  else LOTS.unshift(lot);
+  return lot;
+}
+
+async function loadBidHistory(auctionId) {
+  try {
+    const rows = await AuctionAPI.bids(auctionId);
+    HISTORY = rows.map((row) => ({
+      who: row.bidder ? row.bidder.displayName : "买家",
+      at: new Intl.DateTimeFormat("zh-CN", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+      }).format(new Date(row.acceptedAt)),
+      amt: Number(row.amount),
+    }));
+    AuctionAPI.rememberBidCount(auctionId, rows.length);
+    const lot = LOTS.find((entry) => entry.id === auctionId);
+    if (lot) lot.bids = rows.length;
+  } catch {}
+}
+
+async function refreshBackend() {
+  await loadBackendData();
+  syncSessionChrome();
+}
+
+async function refreshLot(auctionId) {
+  if (!window.AuctionAPI || !SESSION) return;
+  try {
+    applyDetail(await AuctionAPI.detail(auctionId));
+    await loadBidHistory(auctionId);
+    if (route === "detail" && Number(currentLotId) === Number(auctionId)) render();
+  } catch {}
+}
+
+function badge(phase) {
+  if (phase === "OPEN") return `<span class="badge live"><i></i>竞拍中</span>`;
+  if (phase === "SOLD") return `<span class="badge sold">已成交</span>`;
+  if (phase === "UPCOMING") return `<span class="badge upcoming">即将开拍</span>`;
+  if (phase === "UNSOLD") return `<span class="badge upcoming">已流拍</span>`;
+  return `<span class="badge upcoming">${PHASE[phase] ?? "待审核"}</span>`;
+}
+
+function card(lot) {
+  const live = lot.phase === "OPEN";
+  const ended = lot.phase === "SOLD" || lot.phase === "UNSOLD";
+  return `
+  <article class="card" data-lot="${lot.id}" tabindex="0" role="button" aria-label="${lot.title}">
+    <div class="card-media">
+      <img src="${lot.img}" alt="${lot.title}" loading="lazy">
+      ${badge(lot.phase)}
+      <button class="heart ${isFav(lot.id) ? "on" : ""}" data-fav="${lot.id}" aria-label="收藏">${ICON.heart}</button>
+      <span class="img-count">${ICON.image}${galleryFor(lot).length} 张</span>
+    </div>
+    <div class="card-body">
+      <h3>${lot.title}</h3>
+      <div class="card-meta"><span>${lot.community}</span><i>·</i><span>${lot.layout}</span><i>·</i><span>${lot.area} ㎡</span></div>
+      <div class="card-foot">
+        <div class="price">
+          <small>${lot.price == null ? "起拍价" : ended ? "成交价" : "当前价"}</small>
+          <b><em>¥</em>${fmt.format(lot.price ?? lot.start)}</b>
+          <div class="step">${lot.bids} 次出价 · 阶梯 ${fmt.format(lot.step)}</div>
+        </div>
+        ${live
+          ? `<div class="timer" data-timer="${lot.ends}">${ICON.clock}<span>${cd(lot.ends)}</span></div>`
+          : `<div class="timer dim">${ICON.clock}<span>${PHASE[lot.phase]}</span></div>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+function catalogView() {
+  const lots = allLots();
+  const liveCount = lots.filter((lot) => lot.phase === "OPEN").length;
+  const upcomingCount = lots.filter((lot) => lot.phase === "UPCOMING").length;
+  const endedCount = lots.filter((lot) => ["SOLD", "UNSOLD"].includes(lot.phase)).length;
+  const bidCount = lots.reduce((sum, lot) => sum + (Number(lot.bids) || 0), 0);
+  const canPublish = !window.AuctionAPI || STATIC || (SESSION && SESSION.role === "SELLER");
+  return `
+  <section class="shell hero">
+    <div class="hero-card">
+      <img src="assets/img/lot-03.jpg" alt="现代住宅外景">
+      <div class="hero-content">
+        <div>
+          <div class="hero-badge"><i></i>正在竞价 ${liveCount} 场</div>
+          <h1>把心仪的家<em>拍下来</em></h1>
+          <p>卖方委托、审核员核验、全程公开出价。截止自动成交，成交价与买受人实时可查。</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" data-scroll="list">浏览在拍房源 ${ICON.arrow}</button>
+            ${canPublish ? `<button class="btn btn-light" data-go="publish">委托我的房源</button>` : ""}
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${lots.length}</b><span>在拍标的</span></div>
+          <div class="hero-stat"><b>${bidCount}</b><span>累计出价</span></div>
+          <div class="hero-stat"><b>${endedCount}</b><span>已结束场次</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell section" id="list">
+    <div class="section-head">
+      <div>
+        <div class="kicker">全部场次</div>
+        <h2 class="title">正在竞价的房源</h2>
+      </div>
+    </div>
+    <div class="chips" id="phaseChips">
+      <button class="chip on" data-phase="all">全部 <b>${lots.length}</b></button>
+      <button class="chip" data-phase="OPEN">竞拍中 <b>${liveCount}</b></button>
+      <button class="chip" data-phase="UPCOMING">即将开拍 <b>${upcomingCount}</b></button>
+      <button class="chip" data-phase="CLOSED">已结束 <b>${endedCount}</b></button>
+      <span class="spacer"></span>
+      <select class="chip select" id="sortSelect" aria-label="排序">
+        <option value="start">最新开拍优先</option>
+        <option value="price-asc">价格从低到高</option>
+        <option value="price-desc">价格从高到低</option>
+        <option value="area-desc">面积从大到小</option>
+      </select>
+    </div>
+    <p class="result-line" id="resultLine" hidden></p>
+    <div class="grid" id="cardGrid">
+      ${allLots().map(card).join("")}
+    </div>
+  </section>`;
+}
+
+function detailView() {
+  const lot = allLots().find((l) => l.id === currentLotId) || LOTS[0];
+  const market = lot.price ?? lot.start;
+  const countdownLeft = lot.phase === "UPCOMING" ? (lot.starts ?? lot.ends ?? 0) : (lot.ends ?? 0);
+  const countdownLabel = lot.phase === "UPCOMING" ? "距离开拍" : "距离结束";
+  return `
+  <section class="shell detail">
+    <div class="crumbs">
+      <button data-go="catalog">${ICON.back} 全部场次</button>
+      <span>/</span><span>${lot.community}</span><span>/</span><span style="color:var(--ink)">LOT ${lot.no}</span>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="gallery-main">
+          <img id="mainImg" src="${lot.img}" alt="${lot.title}">
+          <button class="gal-nav prev" type="button" data-gal="-1" aria-label="上一张">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="gal-nav next" type="button" data-gal="1" aria-label="下一张">
+            <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <span class="count" id="galCount">1 / 6</span>
+          <button class="heart gal-fav ${isFav(lot.id) ? "on" : ""}" data-fav="${lot.id}" type="button" aria-label="收藏">${ICON.heart}</button>
+        </div>
+        <div class="thumbs" id="thumbs">
+          ${galleryFor(lot).map((src, i) => `
+            <button class="thumb ${i === 0 ? "on" : ""}" type="button" data-index="${i}"><img src="${src}" alt="房源图片 ${i+1}"></button>`).join("")}
+        </div>
+        <div class="detail-info">
+          <h1>${lot.title}</h1>
+          <div class="detail-addr">${ICON.pin}${lot.address} · ${lot.community}</div>
+          <div class="specs">
+            <div><span>建筑面积</span><b>${lot.area} ㎡</b></div>
+            <div><span>户型</span><b>${lot.layout}</b></div>
+            <div><span>起拍价</span><b>${yuan(lot.start)}</b></div>
+            <div><span>加价阶梯</span><b>${yuan(lot.step)}</b></div>
+          </div>
+          <div class="about">
+            <strong>房源说明</strong>
+            南北通透，客厅朝南采光充足，厨卫干湿分离。小区位于春和路与云栖街交汇处，步行 8 分钟可达地铁 4 号线春和站。房源已完成产权核验，可按揭，具体以现场看房为准。
+          </div>
+          <div class="history-block">
+            <h4>有效出价 · ${HISTORY.length}</h4>
+            ${HISTORY.map((b, i) => `
+              <div class="bid-line ${i === 0 ? "top" : ""}">
+                <span class="bid-avatar">${b.who.slice(-1)}</span>
+                <span class="who">${b.who}<small>${b.at} · 北京时间</small></span>
+                <span class="amt">${yuan(b.amt)}</span>
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <aside class="bid-card">
+        <div class="status-row">
+          <span class="status-pill">${lot.phase === "OPEN" ? "<i></i>" : ""}${PHASE[lot.phase] ?? "场次"}</span>
+          <span class="lot-tag">LOT ${lot.no}</span>
+        </div>
+        <div class="bid-label">${lot.price == null ? "起拍价" : "当前最高出价"}</div>
+        <div class="bid-price"><em>¥</em><span id="price">${fmt.format(market)}</span></div>
+        <div class="bid-sub">
+          <span class="leader-inline"><span class="bid-avatar">${(lot.leader || "—").slice(0, 1)}</span>${lot.leader || "尚无人出价"} 领先</span>
+          <span>最低可报 ${yuan(lot.minNext ?? (lot.price ?? lot.start) + lot.step)}</span>
+        </div>
+        <div class="countdown-box">
+          <div><span class="lbl">${countdownLabel}</span><b id="cd">${["OPEN", "UPCOMING"].includes(lot.phase) ? cd(countdownLeft) : "—"}</b></div>
+          <span class="dot-live"></span>
+        </div>
+        <div style="margin-top:10px;font-size:11px;letter-spacing:.04em;color:var(--muted)">
+          开拍 ${apiClock(lot.startAt)} · 截止 ${apiClock(lot.endAt)}
+        </div>
+        <form class="bid-form" id="bidForm">
+          <div class="bid-field">
+            <span>¥</span>
+            <input id="amount" type="number" min="${lot.minNext ?? (lot.price ?? lot.start) + lot.step}" step="${lot.step}" placeholder="输入你的出价，最低 ${fmt.format(lot.minNext ?? (lot.price ?? lot.start) + lot.step)}" aria-label="出价金额">
+          </div>
+          <div class="bid-quick">
+            <button type="button" data-add="1">+1 万</button>
+            <button type="button" data-add="2">+2 万</button>
+            <button type="button" data-add="5">+5 万</button>
+          </div>
+          <button class="btn btn-primary block" type="submit">提交出价</button>
+        </form>
+        <p class="bid-note">${ICON.info}<span>出价为绝对总价，前一笔由他人领先时方可继续；截止瞬间停止接单。</span></p>
+      </aside>
+    </div>
+  </section>`;
+}
+
+function publishView() {
+  const src = editTarget || {
+    title: "春和苑 · 12 号楼 301 室", community: "春和苑", layout: "三室两厅",
+    address: "春和路 18 号 十二栋 一单元 301", area: 89.5, start: 1000000, step: 10000,
+  };
+  const initialImages = (Array.isArray(src.images) && src.images.length
+    ? src.images
+    : ["assets/img/lot-04.jpg", "assets/img/lot-05.jpg", "assets/img/lot-02.jpg"]).slice(0, 6);
+  return `
+  <section class="shell page-head">
+    <div class="kicker">卖方委托</div>
+    <h1>${editTarget ? "修改并重新送审" : "提交一套房源"}</h1>
+    <p>${editTarget ? "修正后重新提交，房源与场次保持不变。" : "填写房源与拍卖参数，提交后进入审核队列。审核通过即按计划时间上架。"}</p>
+    ${editTarget ? `<div class="edit-banner" style="margin-top:16px">正在修改「${editTarget.title}」${editTarget.reason ? ` · 驳回原因：${editTarget.reason}` : ""}</div>` : ""}
+    <div class="publish-grid">
+      <form class="form-card" id="publishForm">
+        <div class="form-section">
+          <h3><i>1</i>房源信息</h3>
+          <div class="form-grid">
+            <div class="field full"><label>房源标题</label><input name="title" value="${src.title}" required></div>
+            <div class="field"><label>小区</label><input name="community" value="${src.community}"></div>
+            <div class="field"><label>户型</label><input name="layout" value="${src.layout}"></div>
+            <div class="field full"><label>详细地址</label><input name="address" value="${src.address}" required></div>
+            <div class="field"><label>建筑面积（㎡）</label><input name="area" type="number" value="${src.area}" step="any" required></div>
+            <div class="field full">
+              <label>房源图片（最多 6 张，第一张为封面）</label>
+              <div class="img-editor" id="imgEditor">
+                ${initialImages.map((srcImage, i) => `
+                  <div class="img-item" ${srcImage.startsWith("data:") || srcImage.startsWith("/uploads/") ? 'data-upload="1"' : ""}>
+                    <img src="${srcImage}" alt="">
+                    ${i === 0 ? '<span class="cover-tag">封面</span>' : ""}
+                    <button type="button" data-remove="${i}" aria-label="移除图片">×</button>
+                  </div>`).join("")}
+                <button type="button" class="img-add" id="imgAdd">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                  添加图片
+                </button>
+                <input type="file" id="imgInput" accept="image/*" multiple hidden>
+              </div>
+              <p class="img-hint">支持拖拽图片到这里，或点击「添加图片」从文件夹选择；第一张自动作为封面，最多 6 张。</p>
+            </div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3><i>2</i>拍卖参数</h3>
+          <div class="form-grid">
+            <div class="field"><label>起拍价（元）</label><input name="startPrice" type="number" value="${src.start}" required></div>
+            <div class="field"><label>加价阶梯（元）</label><input name="step" type="number" value="${src.step}" required></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3><i>3</i>时间安排</h3>
+          <div class="form-grid">
+            <div class="field"><label>开拍时间（北京时间）</label><input name="startAt" type="datetime-local" value="${src.startAt ? localInput(src.startAt) : inputDate(15 * 60 * 1000)}" required></div>
+            <div class="field"><label>截止时间（北京时间）</label><input name="endAt" type="datetime-local" value="${src.endAt ? localInput(src.endAt) : inputDate(75 * 60 * 1000)}" required></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <p>提交前请确认产权信息与时间安排，通过后参数不可修改。</p>
+          <button class="btn btn-primary" type="submit">提交审核 ${ICON.arrow}</button>
+        </div>
+      </form>
+      <aside>
+        <div class="preview-card">
+          <div class="preview-label">卡片预览</div>
+          <div class="card">
+            <div class="card-media">
+              <img src="assets/img/lot-04.jpg" alt="">
+              <span class="badge upcoming">待审核</span>
+            </div>
+            <div class="card-body">
+              <h3>春和苑 · 12 号楼 301 室</h3>
+              <div class="card-meta"><span>春和苑</span><i>·</i><span>三室两厅</span><i>·</i><span>89.5 ㎡</span></div>
+              <div class="card-foot">
+                <div class="price"><small>起拍价</small><b><em>¥</em>1,000,000</b><div class="step">阶梯 ¥10,000</div></div>
+                <div class="timer dim">待审核</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="checklist">
+          <h4>提交前检查</h4>
+          <ul>
+            <li>${ICON.check}<span>面积大于 0，单位为平方米</span></li>
+            <li>${ICON.check}<span>起拍价与阶梯均为正整数</span></li>
+            <li>${ICON.check}<span>截止时间晚于开拍时间</span></li>
+            <li>${ICON.check}<span>开拍时间晚于当前时刻</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>`;
+}
+
+function reviewView() {
+  const pending = [...userListings.filter((l) => l.phase === "PENDING"), ...PENDING];
+  const published = window.AuctionAPI && SESSION
+    ? LOTS.filter((l) => ["OPEN", "UPCOMING"].includes(l.phase))
+    : [...userListings.filter((l) => ["OPEN", "UPCOMING"].includes(l.phase)), ...PUBLISHED];
+  return `
+  <section class="shell page-head">
+    <div class="kicker">审核员</div>
+    <h1>待核验的委托</h1>
+    <p>通过即上架；驳回须写明原因，卖方可修改后重新送审。</p>
+    <div class="review-list" id="pendingList">
+      ${pending.map((item) => `
+        <article class="review-row">
+          <div class="review-img"><img src="${item.img}" alt="${item.title}"></div>
+          <div>
+            <h3>${item.title}</h3>
+            <div class="meta">${item.address} · ${item.layout} · ${item.area} ㎡<br>起拍 ${yuan(item.start)} · 阶梯 ${yuan(item.step)} · 委托方 ${item.seller}</div>
+            <div class="review-tags">
+              <span class="tag">LOT ${item.no}</span>
+              <span class="tag warn">${item.note || "新提交"}</span>
+            </div>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-ghost sm" data-review-detail="${item.auctionId ?? item.no}">查看资料</button>
+            <button class="btn btn-ghost sm" data-reject="${item.auctionId ?? item.no}">驳回</button>
+            <button class="btn btn-primary sm" data-approve="${item.auctionId ?? item.no}">通过并上架</button>
+          </div>
+        </article>`).join("")}
+    </div>
+
+    <div class="seller-subhead">
+      <h2>已上架场次</h2>
+      <span class="tag">${published.length} 场</span>
+    </div>
+    <div class="review-list" id="publishedList">
+      ${published.map((item) => `
+        <article class="review-row">
+          <div class="review-img"><img src="${item.img}" alt="${item.title}"></div>
+          <div>
+            <h3>${item.title}</h3>
+            <div class="meta">${item.community} · ${item.layout} · ${item.area} ㎡ · ${item.bids ?? 0} 次出价<br>当前 ${yuan(item.price ?? item.start)} · ${item.phase === "UPCOMING" || !item.ends ? "即将开拍" : "截止 " + cd(item.ends)}</div>
+            <div class="review-tags">
+              <span class="tag">LOT ${item.no}</span>
+              <span class="tag">${PHASE[item.phase]}</span>
+            </div>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-ghost sm" data-view-auction="${item.auctionId ?? item.id}">查看场次</button>
+            <button class="btn btn-ghost sm" data-unpublish="${item.auctionId ?? item.id}" style="color:var(--accent);border-color:var(--accent-soft)">撤销发布</button>
+          </div>
+        </article>`).join("")}
+    </div>
+    <div class="review-modal" id="reviewModal" aria-hidden="true">
+      <div class="review-dialog" role="dialog" aria-modal="true" aria-label="房源资料">
+        <button class="rm-close" type="button" data-rm-close aria-label="关闭">×</button>
+        <div class="rm-media"><img id="rmImg" alt=""></div>
+        <div class="rm-body" id="rmBody"></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function sellerView() {
+  const count = (fn) => allSellerListings().filter(fn).length;
+  return `
+  <section class="shell page-head">
+    <div class="kicker">卖方中心</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
+      <h1>我的房源</h1>
+      <button class="btn btn-primary" data-new-listing>发布新房源 ${ICON.arrow}</button>
+    </div>
+    <p>查看审核进度、驳回原因与成交结果。</p>
+    <div class="seller-stats">
+      <div class="seller-stat"><b>${count((l) => ["OPEN", "UPCOMING"].includes(l.phase))}</b><span>在售场次</span></div>
+      <div class="seller-stat"><b>${count((l) => l.phase === "PENDING")}</b><span>待审核</span></div>
+      <div class="seller-stat"><b>${count((l) => l.phase === "REJECTED")}</b><span>待修改</span></div>
+      <div class="seller-stat"><b>${count((l) => ["SOLD", "UNSOLD", "WITHDRAWN"].includes(l.phase))}</b><span>已结束</span></div>
+    </div>
+    <div class="chips" id="sellerChips">
+      <button class="chip on" data-filter="all">全部 <b>${allSellerListings().length}</b></button>
+      <button class="chip" data-filter="PENDING">待审核 <b>${count((l) => l.phase === "PENDING")}</b></button>
+      <button class="chip" data-filter="REJECTED">已驳回 <b>${count((l) => l.phase === "REJECTED")}</b></button>
+      <button class="chip" data-filter="ACTIVE">进行中 <b>${count((l) => ["OPEN", "UPCOMING"].includes(l.phase))}</b></button>
+      <button class="chip" data-filter="ENDED">已结束 <b>${count((l) => ["SOLD", "UNSOLD", "WITHDRAWN"].includes(l.phase))}</b></button>
+    </div>
+    <div class="seller-list" id="sellerList"></div>
+  </section>`;
+}
+
+let tradeTab = "sold";
+
+function userView() {
+  const favLots = [...favorites].map((id) => allLots().find((l) => l.id === id)).filter(Boolean);
+  const hist = history.map((h) => ({ lot: allLots().find((l) => l.id === h.id), at: h.at })).filter((x) => x.lot);
+  const listed = allSellerListings().filter((l) => ["PENDING", "REJECTED", "OPEN", "UPCOMING", "WITHDRAWN"].includes(l.phase));
+  const sold = allSellerListings().filter((l) => l.phase === "SOLD");
+  return `
+  <section class="shell page-head">
+    <div class="kicker">用户中心</div>
+    <div class="profile">
+      <div>
+        <div class="profile-name">${SESSION ? SESSION.username : "未登录"}</div>
+        <div class="profile-meta">${roleLabel(SESSION && SESSION.role)} · 已实名认证</div>
+      </div>
+      <div class="user-links">
+        <button class="user-link" data-go="favorites">
+          <b>${favLots.length}</b>
+          <span>我的收藏</span>
+          <em>查看 ›</em>
+        </button>
+        <button class="user-link" data-go="history">
+          <b>${hist.length}</b>
+          <span>历史浏览</span>
+          <em>查看 ›</em>
+        </button>
+      </div>
+    </div>
+
+    <div class="trade-block">
+      <div class="trade-head"><h2>我的交易</h2><span>发布、成交与竞拍记录</span></div>
+      <div class="trade-grid">
+        ${SESSION && SESSION.role === "SELLER" ? `
+        <button class="trade-card" data-trade="sold"><b>${sold.length}</b><span>我卖出的</span><em>成交记录</em></button>
+        <button class="trade-card" data-trade="listed"><b>${listed.length}</b><span>我发布的</span><em>审核与在售</em></button>` : ""}
+        <button class="trade-card" data-trade="bought"><b>${PURCHASES.length}</b><span>我买到的</span><em>竞拍所得</em></button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function initUser() {
+  document.querySelectorAll("[data-trade]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tradeTab = btn.dataset.trade;
+      navigate("trades");
+    });
+  });
+}
+
+function watchRow(lot, kind, at) {
+  const live = lot.phase === "OPEN";
+  const ended = ["SOLD", "UNSOLD"].includes(lot.phase);
+  const base = lot.price ?? lot.start;
+  const label = ended ? (lot.phase === "SOLD" ? "成交价" : "结果") : live ? "当前价" : "起拍价";
+  const unsold = ended && lot.phase === "UNSOLD";
+  const price = unsold ? "流拍" : fmt.format(base);
+  const sub = ended
+    ? (lot.phase === "SOLD" ? `买家 ${lot.leader ?? "—"}` : "无人出价")
+    : live ? `最低可报 ${yuan(base + lot.step)}` : `加价阶梯 ${yuan(lot.step)}`;
+  return `
+  <article class="watch-row">
+    <div class="watch-media">
+      <img src="${lot.img}" alt="${lot.title}">
+      ${badge(lot.phase)}
+    </div>
+    <div class="watch-info">
+      <h3>${lot.title}</h3>
+      <div class="meta">${lot.community} · ${lot.layout} · ${lot.area} ㎡</div>
+      <div class="meta">${kind === "history" ? `浏览于 ${viewTime(at)}` : "已收藏"}</div>
+      <div class="review-tags" style="margin-top:10px">
+        <span class="tag">LOT ${lot.no}</span>
+        <span class="tag">${galleryFor(lot).length} 张图片</span>
+      </div>
+    </div>
+    <div class="watch-quote">
+      <div class="q-label">${label}</div>
+      <div class="q-price">${unsold ? "流拍" : `<em>¥</em>${price}`}</div>
+      <div class="q-sub">${sub}</div>
+      ${live ? `<div class="q-time">${cd(lot.ends)}</div>` : ""}
+      <div class="q-meta">${lot.bids} 次出价${lot.leader ? ` · 领先 ${lot.leader}` : ""}</div>
+      <div class="watch-actions">
+        <button class="btn btn-primary sm" data-open="${lot.id}">查看场次</button>
+        ${kind === "favorites" ? `<button class="btn btn-ghost sm" data-remove-fav="${lot.id}">取消收藏</button>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+
+function watchView(kind) {
+  const isFav = kind === "favorites";
+  const items = isFav
+    ? [...favorites].map((id) => allLots().find((l) => l.id === id)).filter(Boolean).map((lot) => ({ lot }))
+    : history.map((h) => ({ lot: allLots().find((l) => l.id === h.id), at: h.at })).filter((x) => x.lot);
+  return `
+  <section class="shell page-head">
+    <div style="margin-bottom:14px"><button class="btn btn-ghost sm" data-go="user">← 返回我的</button></div>
+    <div class="kicker">${isFav ? "我的收藏" : "历史浏览"}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <h1>${isFav ? "收藏的房源" : "看过的房源"}</h1>
+      ${isFav || !items.length ? "" : `<button class="btn btn-ghost sm" id="clearHistory">清空足迹</button>`}
+    </div>
+    <p>${isFav ? "你关注的场次，右侧显示实时价格与倒计时。" : "最近浏览过的场次，方便回头比较价格。"}</p>
+    ${items.length
+      ? `<div class="watch-list" id="watchList">${items.map(({ lot, at }) => watchRow(lot, kind, at)).join("")}</div>`
+      : `<div class="user-empty"><h3>${isFav ? "还没有收藏" : "还没有浏览记录"}</h3><p>${isFav ? "在房源卡片或详情页点右上角的心形，就会收藏到这里。" : "看过的场次会自动记在这里。"}</p><button class="btn btn-primary" data-go="catalog">去逛逛</button></div>`}
+  </section>`;
+}
+
+function initWatch(kind) {
+  const list = document.getElementById("watchList");
+  if (!list) return;
+  list.querySelectorAll("[data-open]").forEach((btn) => {
+    btn.addEventListener("click", () => openDetail(btn.dataset.open));
+  });
+  list.querySelectorAll("[data-remove-fav]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      toggleFavorite(btn.dataset.removeFav);
+      toast("已取消收藏");
+      render();
+    });
+  });
+  document.getElementById("clearHistory")?.addEventListener("click", () => {
+    history = [];
+    saveHistory();
+    render();
+  });
+}
+
+function tradesView() {
+  const titles = { sold: "我卖出的", listed: "我发布的", bought: "我买到的" };
+  const tabs = SESSION && SESSION.role === "SELLER" ? ["sold", "listed"]
+    : SESSION && SESSION.role === "BIDDER" ? ["bought"] : ["sold", "listed", "bought"];
+  if (!tabs.includes(tradeTab)) tradeTab = tabs[0];
+  return `
+  <section class="shell page-head">
+    <div style="margin-bottom:14px"><button class="btn btn-ghost sm" data-go="user">← 返回我的</button></div>
+    <div class="kicker">我的交易</div>
+    <h1>${titles[tradeTab]}</h1>
+    <div class="chips" id="tradeTabs" style="margin-top:12px">
+      ${tabs.map((k) => `<button class="chip ${tradeTab === k ? "on" : ""}" data-trade-tab="${k}">${titles[k]}</button>`).join("")}
+    </div>
+    <div id="tradeContent"></div>
+  </section>`;
+}
+
+function initTrades() {
+  function render() {
+    const box = document.getElementById("tradeContent");
+    if (!box) return;
+    if (tradeTab === "bought") {
+      box.innerHTML = PURCHASES.length
+        ? `<div class="hist-list">${PURCHASES.map((p) => {
+            const lot = allLots().find((l) => l.id === p.lotId);
+            return `<article class="hist-row" data-open="${p.lotId}">
+              <img src="${lot.img}" alt="">
+              <div>
+                <h3>${lot.title}</h3>
+                <div class="meta">成交价 ${yuan(p.price)} · ${p.at}</div>
+                <div class="meta">卖家 ${p.seller} · ${lot.community}</div>
+              </div>
+              <div class="hist-right">
+                <span class="tag">已买到</span>
+                <button class="btn btn-ghost sm" data-open="${p.lotId}">查看场次</button>
+              </div>
+            </article>`;
+          }).join("")}</div>`
+        : `<div class="user-empty"><h3>还没有买到的房源</h3><p>竞拍成功后，成交记录会出现在这里。</p><button class="btn btn-primary" data-go="catalog">去竞拍</button></div>`;
+    } else {
+      const rows = allSellerListings().filter((l) => tradeTab === "sold"
+        ? l.phase === "SOLD"
+        : ["PENDING", "REJECTED", "OPEN", "UPCOMING", "WITHDRAWN"].includes(l.phase));
+      box.innerHTML = rows.length
+        ? `<div class="seller-list">${rows.map(sellerRow).join("")}</div>`
+        : `<div class="user-empty"><h3>暂无记录</h3><p>${tradeTab === "sold" ? "成交后的房源会出现在这里。" : "发布房源后可以在这里跟进审核和竞价进度。"}</p><button class="btn btn-primary" data-new-listing>发布房源</button></div>`;
+    }
+    box.querySelectorAll("[data-open]").forEach((btn) => btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDetail(btn.dataset.open);
+    }));
+    box.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => openDetail(btn.dataset.view)));
+    box.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
+      editTarget = allSellerListings().find((l) => String(l.listingId) === btn.dataset.edit) || null;
+      navigate("publish");
+    }));
+    box.querySelector("[data-new-listing]")?.addEventListener("click", () => {
+      editTarget = null;
+      navigate("publish");
+    });
+  }
+  document.querySelectorAll("[data-trade-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tradeTab = btn.dataset.tradeTab;
+      document.querySelectorAll("[data-trade-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tradeTab === tradeTab));
+      render();
+    });
+  });
+  render();
+}
+
+function registerView() {  return `
+  <section class="shell page-head">
+    <div class="kicker">注册账号</div>
+    <h1>创建账号</h1>
+    <p>竞买人可自助注册；卖方注册后即可委托房源。审核员账号由系统预置。</p>
+    <form class="form-card" id="registerForm" style="max-width:640px;margin-top:26px">
+      <div class="form-grid">
+        <div class="field full"><label>用户名</label><input name="username" placeholder="4–64 个字符" autocomplete="username" required></div>
+        <div class="field full"><label>密码</label><input name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" required></div>
+        <div class="field full">
+          <label>账号角色</label>
+          <div class="role-pick">
+            <label><input type="radio" name="role" value="BIDDER" checked>竞买人</label>
+            <label><input type="radio" name="role" value="SELLER">卖方</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <p>注册成功后使用该账号登录。</p>
+        <button class="btn btn-primary" type="submit">创建账号</button>
+      </div>
+    </form>
+  </section>`;
+}
+
+function sellerRow(item) {
+  const cls = item.phase === "SOLD" ? "sold"
+    : item.phase === "REJECTED" ? "rejected"
+    : (item.phase === "PENDING" || item.phase === "WITHDRAWN") ? "pending"
+    : "open";
+  let action = "";
+  if (item.phase === "REJECTED") action = `<button class="btn btn-primary sm" data-edit="${item.listingId}">修改并重提</button>`;
+  else if (item.phase === "WITHDRAWN") action = `<button class="btn btn-ghost sm" data-edit="${item.listingId}">重新提交</button>`;
+  else if (["OPEN", "UPCOMING"].includes(item.phase)) action = `<button class="btn btn-ghost sm" data-view="${item.auctionId}">查看场次</button>`;
+  else if (["SOLD", "UNSOLD"].includes(item.phase)) action = `<button class="btn btn-ghost sm" data-view="${item.auctionId}">查看结果</button>`;
+  return `<article class="seller-row">
+    <img src="${item.img}" alt="">
+    <div>
+      <h3>${item.title}</h3>
+      <div class="meta">${item.community} · ${item.layout} · ${item.area} ㎡</div>
+      <div class="meta">起拍 ${yuan(item.start)} · 阶梯 ${yuan(item.step)}${item.price != null ? ` · ${item.phase === "SOLD" ? "成交" : "当前"} ${yuan(item.price)}` : ""}</div>
+      ${item.reason ? `<div class="reject-note">驳回原因：${item.reason}</div>` : ""}
+      <div style="margin-top:10px"><span class="status-pill ${cls}">${PHASE[item.phase]}</span></div>
+    </div>
+    <div class="seller-actions">${action}</div>
+  </article>`;
+}
+
+function initSeller() {
+  let filter = "all";
+  const list = document.getElementById("sellerList");
+  if (!list) return;
+  const render = () => {
+    const rows = allSellerListings().filter((l) => {
+      if (filter === "all") return true;
+      if (filter === "ACTIVE") return ["OPEN", "UPCOMING"].includes(l.phase);
+      if (filter === "ENDED") return ["SOLD", "UNSOLD", "WITHDRAWN"].includes(l.phase);
+      return l.phase === filter;
+    });
+    list.innerHTML = rows.length ? rows.map(sellerRow).join("") : `<div class="seller-empty">这里还没有房源</div>`;
+  };
+  document.querySelectorAll("#sellerChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#sellerChips .chip").forEach((c) => c.classList.remove("on"));
+      chip.classList.add("on");
+      filter = chip.dataset.filter;
+      render();
+      if (!STATIC) gsap.fromTo(".seller-row", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .05 });
+    });
+  });
+  document.querySelector("[data-new-listing]")?.addEventListener("click", () => {
+    editTarget = null;
+    navigate("publish");
+  });
+  list.addEventListener("click", (e) => {
+    const view = e.target.closest("[data-view]");
+    if (view) { openDetail(view.dataset.view); return; }
+    const edit = e.target.closest("[data-edit]");
+    if (edit) {
+      editTarget = allSellerListings().find((l) => String(l.listingId) === edit.dataset.edit) || null;
+      navigate("publish");
+    }
+  });
+  render();
+}
+
+function loginView() {
+  return `
+  <section class="shell login-wrap">
+    <div class="login-card">
+      <div class="login-photo">
+        <img src="assets/img/lot-05.jpg" alt="">
+        <div class="login-photo-text">
+          <div class="k">PROPERTY AUCTION</div>
+          <h2>每一次出价都留痕，<br>每一次落槌都有据。</h2>
+          <p>登录后按角色进入对应工作台。</p>
+        </div>
+      </div>
+      <div class="login-form-side">
+        <h1>欢迎回来</h1>
+        <p>使用演示账号快速体验三个角色。</p>
+        <form id="loginForm">
+          <div class="field"><label>用户名</label><input name="username" value="buyer_a" autocomplete="username" required></div>
+          <div class="field"><label>密码</label><input name="password" type="password" value="demo-password" autocomplete="current-password" required></div>
+          <button class="btn btn-primary block" type="submit">登录</button>
+        </form>
+        <div class="demo-box">
+          <span>演示账号 · 密码 <span class="code">demo-password</span></span>
+          <div class="demo-chips">
+            <button data-demo="seller_demo">卖方</button>
+            <button data-demo="reviewer_demo">审核员</button>
+            <button data-demo="buyer_a">竞买人 A</button>
+            <button data-demo="buyer_b">竞买人 B</button>
+          </div>
+        </div>
+        <p class="login-foot">还没有账号？<button data-go="register">注册竞买人或卖方</button> · 审核员账号由系统预置</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+const VIEWS = { catalog: catalogView, detail: detailView, publish: publishView, review: reviewView, login: loginView, seller: sellerView, register: registerView, user: userView, favorites: () => watchView("favorites"), history: () => watchView("history"), trades: tradesView };
+
+function reveal(selector, y = 24, stagger = .06) {
+  const items = gsap.utils.toArray(selector);
+  if (!items.length) return;
+  if (STATIC) { gsap.set(items, { y: 0, opacity: 1 }); return; }
+  gsap.set(items, { y, opacity: 0 });
+  ScrollTrigger.batch(items, {
+    start: "top 95%", once: true,
+    onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: .75, stagger, ease: "power3.out" })
+  });
+}
+
+function animateIn() {
+  if (STATIC) {
+    reveal(".card, .trust div, .chips, .section-head, .detail-info, .bid-card, .form-card, .checklist, .review-row, .login-card");
+    document.querySelectorAll("[data-timer]").forEach((el) => el.querySelector("span").textContent = cd(Number(el.dataset.timer)));
+    return;
+  }
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  if (route === "catalog") {
+    tl.from(".hero-card", { y: 24, opacity: 0, duration: .9 }, 0)
+      .from(".hero h1", { y: 20, opacity: 0, duration: .9 }, .15)
+      .from(".hero-badge, .hero p, .hero-cta, .hero-stat", { y: 16, opacity: 0, duration: .8, stagger: .07 }, .25);
+    reveal(".card", 26, .07);
+    reveal(".trust div", 10, .05);
+  } else {
+    tl.from(".page-head > *, .detail-info, .bid-card, .form-card, .checklist, .preview-card, .review-row, .login-card", {
+      y: 22, opacity: 0, duration: .8, stagger: .06
+    }, 0);
+  }
+  document.querySelectorAll("[data-timer]").forEach((el) => {
+    el.querySelector("span").textContent = cd(Number(el.dataset.timer));
+  });
+}
+
+const filters = { q: "", phase: "all", area: "any", sort: "start" };
+
+function areaMatch(area) {
+  switch (filters.area) {
+    case "0-60": return area < 60;
+    case "60-100": return area >= 60 && area <= 100;
+    case "100-150": return area > 100 && area <= 150;
+    case "150-9999": return area > 150;
+    default: return true;
+  }
+}
+
+function filteredLots() {
+  const q = filters.q.trim().toLowerCase();
+  const list = allLots().filter((lot) => {
+    if (filters.phase === "CLOSED") {
+      if (!["SOLD", "UNSOLD"].includes(lot.phase)) return false;
+    } else if (filters.phase !== "all" && lot.phase !== filters.phase) {
+      return false;
+    }
+    if (!areaMatch(lot.area)) return false;
+    if (q) {
+      const hay = `${lot.title}${lot.community}${lot.layout}${lot.address}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const price = (lot) => lot.price ?? lot.start;
+  if (filters.sort === "price-asc") list.sort((a, b) => price(a) - price(b));
+  if (filters.sort === "price-desc") list.sort((a, b) => price(b) - price(a));
+  if (filters.sort === "area-desc") list.sort((a, b) => b.area - a.area);
+  return list;
+}
+
+function bindCards(scope = document) {
+  scope.querySelectorAll("#cardGrid .card, .grid .card").forEach((cardEl) => {
+    cardEl.addEventListener("click", (e) => {
+      if (e.target.closest(".heart")) return;
+      openDetail(cardEl.dataset.lot);
+    });
+    cardEl.addEventListener("keydown", (e) => { if (e.key === "Enter") openDetail(cardEl.dataset.lot); });
+    const heart = cardEl.querySelector(".heart");
+    heart?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = toggleFavorite(cardEl.dataset.lot);
+      gsap.fromTo(heart, { scale: .8 }, { scale: 1, duration: .45, ease: "back.out(2.2)" });
+      toast(on ? "已收藏，可在「我的」查看" : "已取消收藏");
+      if (route === "user") render();
+    });
+  });
+}
+
+function renderBoard() {
+  const grid = document.getElementById("cardGrid");
+  if (!grid) return;
+  const list = filteredLots();
+  grid.innerHTML = list.length
+    ? list.map(card).join("")
+    : `<div class="empty-board"><p>没有符合条件的房源</p><button class="btn btn-ghost sm" id="resetFilters">清除筛选</button></div>`;
+  bindCards();
+
+  const line = document.getElementById("resultLine");
+  if (line) {
+    const active = filters.q || filters.area !== "any" || filters.phase !== "all";
+    line.hidden = !active;
+    line.textContent = active ? `筛选结果 ${list.length} 套${filters.q ? ` · 关键词「${filters.q}」` : ""}` : "";
+  }
+
+  document.querySelectorAll("#phaseChips .chip").forEach((chip) => {
+    chip.classList.toggle("on", chip.dataset.phase === filters.phase);
+    const b = chip.querySelector("b");
+    if (b) b.textContent = countFor(chip.dataset.phase);
+  });
+  const sort = document.getElementById("sortSelect");
+  if (sort) sort.value = filters.sort;
+
+  document.getElementById("resetFilters")?.addEventListener("click", resetFilters);
+  if (!STATIC) gsap.fromTo("#cardGrid .card", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .04, ease: "power2.out" });
+}
+
+function countFor(phase) {
+  if (phase === "all") return allLots().length;
+  if (phase === "CLOSED") return allLots().filter((l) => ["SOLD", "UNSOLD"].includes(l.phase)).length;
+  return allLots().filter((l) => l.phase === phase).length;
+}
+
+function resetFilters() {
+  filters.q = ""; filters.phase = "all"; filters.area = "any"; filters.sort = "start";
+  const input = document.getElementById("searchInput");
+  const area = document.getElementById("areaSelect");
+  if (input) input.value = "";
+  if (area) area.value = "any";
+  renderBoard();
+}
+
+function initSearch() {
+  const form = document.getElementById("searchForm");
+  const input = document.getElementById("searchInput");
+  const area = document.getElementById("areaSelect");
+  if (!form || !input || !area) return;
+
+  const goToList = () => {
+    const list = document.getElementById("list");
+    if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  let searchTimer;
+  const scheduleFilter = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      filters.q = input.value.trim();
+      if (route === "catalog") renderBoard();
+    }, 180);
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearTimeout(searchTimer);
+    filters.q = input.value.trim();
+    if (route !== "catalog") {
+      navigate("catalog");
+      setTimeout(() => { renderBoard(); goToList(); }, 420);
+    } else {
+      renderBoard();
+      goToList();
+    }
+  });
+
+  let composing = false;
+  input.addEventListener("compositionstart", () => { composing = true; });
+  input.addEventListener("compositionend", () => { composing = false; scheduleFilter(); });
+  input.addEventListener("input", () => { if (!composing) scheduleFilter(); });
+  input.addEventListener("keyup", (e) => { if (e.key !== "Enter" && !composing) scheduleFilter(); });
+
+  area.addEventListener("change", () => {
+    filters.area = area.value;
+    if (route === "catalog") {
+      renderBoard();
+      document.getElementById("list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      navigate("catalog");
+    }
+  });
+}
+
+function initCatalog() {
+  bindCards();
+  document.querySelectorAll("#phaseChips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      filters.phase = chip.dataset.phase;
+      renderBoard();
+    });
+  });
+  document.getElementById("sortSelect")?.addEventListener("change", (e) => {
+    filters.sort = e.target.value;
+    renderBoard();
+  });
+  renderBoard();
+  document.querySelector("[data-scroll='list']")?.addEventListener("click", () => {
+    document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  if (!STATIC) {
+    gsap.to(".hero-card img", {
+      yPercent: 10, ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+    });
+  }
+}
+
+function initDetail() {
+  const lot = allLots().find((l) => l.id === currentLotId) || LOTS[0];
+  let left = lot.phase === "UPCOMING" ? (lot.starts ?? lot.ends ?? 0) : (lot.ends || 0);
+  let refreshed = false;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    left = Math.max(0, left - 1);
+    const el = document.getElementById("cd");
+    if (el && ["OPEN", "UPCOMING"].includes(lot.phase)) el.textContent = cd(left);
+    if (left === 0 && !refreshed && ["UPCOMING", "OPEN"].includes(lot.phase)) {
+      refreshed = true;
+      refreshLot(lot.id);
+    }
+  }, 1000);
+
+  const images = galleryFor(lot);
+  const mainImg = document.getElementById("mainImg");
+  const galCount = document.getElementById("galCount");
+  const thumbs = [...document.querySelectorAll(".thumb")];
+  let index = 0;
+  function show(next, animate = true) {
+    index = (next + images.length) % images.length;
+    if (galCount) galCount.textContent = `${index + 1} / ${images.length}`;
+    thumbs.forEach((t, i) => t.classList.toggle("on", i === index));
+    if (!mainImg) return;
+    if (!animate) { mainImg.src = images[index]; return; }
+    gsap.to(mainImg, {
+      opacity: 0, duration: .16, onComplete: () => {
+        mainImg.src = images[index];
+        gsap.to(mainImg, { opacity: 1, duration: .28 });
+      }
+    });
+  }
+  thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => show(i)));
+  document.querySelectorAll("[data-gal]").forEach((btn) => {
+    btn.addEventListener("click", () => show(index + Number(btn.dataset.gal)));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (route !== "detail") return;
+    if (e.key === "ArrowLeft") show(index - 1);
+    if (e.key === "ArrowRight") show(index + 1);
+  });
+  show(0, false);
+
+  const favBtn = document.querySelector(".gal-fav");
+  favBtn?.addEventListener("click", () => {
+    const on = toggleFavorite(lot.id);
+    gsap.fromTo(favBtn, { scale: .8 }, { scale: 1, duration: .45, ease: "back.out(2.2)" });
+    toast(on ? "已收藏，可在「我的」查看" : "已取消收藏");
+  });
+
+  const amount = document.getElementById("amount");
+  const base = lot.price ?? lot.start;
+  const min = lot.minNext ?? base + lot.step;
+  document.querySelectorAll("[data-add]").forEach((btn) => {
+    btn.addEventListener("click", () => { amount.value = min + lot.step * (Number(btn.dataset.add) - 1); });
+  });
+  const bidForm = document.getElementById("bidForm");
+  const bidButton = bidForm.querySelector('button[type="submit"]');
+  if (lot.phase !== "OPEN") {
+    bidButton.disabled = true;
+    bidButton.textContent = PHASE[lot.phase] ?? "不可出价";
+  } else if (window.AuctionAPI && SESSION && SESSION.role !== "BIDDER") {
+    bidButton.disabled = true;
+    bidButton.textContent = "仅竞买人可出价";
+  }
+  bidForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const value = Number(amount.value);
+    if (!Number.isFinite(value) || value < min || (value - lot.start) % lot.step !== 0) {
+      toast(`出价须不低于 ${yuan(min)}，且为阶梯整数倍`);
+      gsap.fromTo(".bid-field", { x: -6 }, { x: 0, duration: .5, ease: "elastic.out(1,.3)" });
+      return;
+    }
+    if (window.AuctionAPI && SESSION) {
+      bidButton.disabled = true;
+      try {
+        await AuctionAPI.placeBid(lot.id, value);
+        toast("出价成功：" + yuan(value));
+        applyDetail(await AuctionAPI.detail(lot.id));
+        await loadBidHistory(lot.id);
+        render();
+      } catch (error) {
+        toast(error.message);
+        if (error.code === "PRICE_TOO_LOW" && error.details && error.details.minNextPrice) {
+          amount.min = error.details.minNextPrice;
+          amount.value = error.details.minNextPrice;
+        }
+        if (error.status === 401) {
+          SESSION = null;
+          syncSessionChrome();
+          navigate("login");
+        }
+        gsap.fromTo(".bid-field", { x: -6 }, { x: 0, duration: .5, ease: "elastic.out(1,.3)" });
+      } finally {
+        if (document.contains(bidButton)) bidButton.disabled = false;
+      }
+      return;
+    }
+    document.getElementById("price").textContent = fmt.format(value);
+    gsap.fromTo("#price", { color: "#d8482a", scale: 1.02 }, { color: "#1b1916", scale: 1, duration: .9, ease: "power2.out" });
+    toast("报价已生效：" + yuan(value));
+    amount.value = "";
+  });
+}
+
+function initPublish() {
+  const editor = document.getElementById("imgEditor");
+  const input = document.getElementById("imgInput");
+
+  function refresh() {
+    const items = [...editor.querySelectorAll(".img-item")];
+    items.forEach((item) => item.querySelector(".cover-tag")?.remove());
+    if (items[0]) {
+      const tag = document.createElement("span");
+      tag.className = "cover-tag";
+      tag.textContent = "封面";
+      items[0].append(tag);
+    }
+    const first = items[0]?.querySelector("img")?.src;
+    const preview = document.querySelector(".preview-card .card-media img");
+    if (first && preview) preview.src = first;
+    document.getElementById("imgAdd").style.display = items.length >= 6 ? "none" : "flex";
+  }
+
+  async function addFiles(files) {
+    const items = [...editor.querySelectorAll(".img-item")];
+    const room = 6 - items.length;
+    const images = [...files].filter((f) => f.type.startsWith("image/"));
+    if (!images.length) { toast("请选择图片文件"); return; }
+    if (room <= 0) { toast("最多上传 6 张图片"); return; }
+    if (!editor.querySelector(".img-item[data-upload]")) {
+      editor.querySelectorAll(".img-item:not([data-upload])").forEach((el) => el.remove());
+    }
+    for (const file of images.slice(0, room)) {
+      try {
+        const url = await fileToImage(file);
+        const item = document.createElement("div");
+        item.className = "img-item";
+        item.dataset.upload = "1";
+        item.innerHTML = `<img src="${url}" alt=""><button type="button" data-remove aria-label="移除图片">×</button>`;
+        editor.insertBefore(item, document.getElementById("imgAdd"));
+        if (!STATIC) gsap.from(item, { opacity: 0, scale: .94, duration: .35, ease: "power2.out" });
+      } catch {
+        toast("图片读取失败，请换一张试试");
+      }
+    }
+    if (images.length > room) toast(`最多 6 张，已添加 ${room} 张`);
+    refresh();
+  }
+
+  editor.addEventListener("click", (e) => {
+    const remove = e.target.closest("[data-remove]");
+    if (remove) {
+      remove.closest(".img-item").remove();
+      refresh();
+    }
+  });
+
+  document.getElementById("imgAdd").addEventListener("click", () => input.click());
+  input.addEventListener("change", () => {
+    addFiles(input.files);
+    input.value = "";
+  });
+
+  editor.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    editor.classList.add("is-drag");
+  });
+  editor.addEventListener("dragleave", (e) => {
+    if (!editor.contains(e.relatedTarget)) editor.classList.remove("is-drag");
+  });
+  editor.addEventListener("drop", (e) => {
+    e.preventDefault();
+    editor.classList.remove("is-drag");
+    if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+  });
+  document.addEventListener("dragover", (e) => {
+    if (e.target.closest("#publishForm")) e.preventDefault();
+  });
+  document.addEventListener("drop", (e) => {
+    if (e.target.closest("#publishForm")) e.preventDefault();
+  });
+
+  refresh();
+
+  const form = document.getElementById("publishForm");
+  const previewCard = document.querySelector(".preview-card .card");
+  function syncPreview() {
+    if (!previewCard) return;
+    const title = form.elements.title.value.trim() || "未命名房源";
+    const community = form.elements.community.value.trim();
+    const layout = form.elements.layout.value.trim();
+    const area = form.elements.area.value.trim();
+    const start = Number(form.elements.startPrice.value);
+    previewCard.querySelector("h3").textContent = title;
+    previewCard.querySelector(".card-meta").textContent =
+      [community, layout, area ? `${area} ㎡` : ""].filter(Boolean).join(" · ");
+    previewCard.querySelector(".price b").innerHTML =
+      `<em>¥</em>${Number.isFinite(start) && start > 0 ? start.toLocaleString("zh-CN") : "—"}`;
+  }
+  form.addEventListener("input", syncPreview);
+  syncPreview();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const values = {
+      title: form.elements.title.value.trim(),
+      community: form.elements.community.value.trim(),
+      layout: form.elements.layout.value.trim(),
+      address: form.elements.address.value.trim(),
+      area: Number(form.elements.area.value),
+      start: Number(form.elements.startPrice.value),
+      step: Number(form.elements.step.value),
+      startAt: form.elements.startAt.value,
+      endAt: form.elements.endAt.value,
+    };
+    const images = [...document.querySelectorAll("#imgEditor .img-item img")].map((el) => AuctionAPI.toPath(el.src));
+    const img = images[0] || "assets/img/lot-04.jpg";
+
+    if (window.AuctionAPI && SESSION) {
+      const button = form.querySelector('button[type="submit"]');
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = "提交中…";
+      try {
+        const uploaded = [];
+        for (const source of images) uploaded.push(await AuctionAPI.upload(source));
+        const payload = {
+          title: values.title,
+          address: values.address,
+          community: values.community,
+          area: values.area,
+          layout: values.layout,
+          imageUrl: uploaded[0] || "",
+          startPrice: values.start,
+          step: values.step,
+          startAt: AuctionAPI.toOffset(values.startAt),
+          endAt: AuctionAPI.toOffset(values.endAt),
+        };
+        const result = editTarget
+          ? await AuctionAPI.resubmitListing(editTarget.listingId, payload)
+          : await AuctionAPI.submitListing(payload);
+        AuctionAPI.rememberImages(result.auctionId, uploaded);
+        editTarget = null;
+        toast("已提交审核，审核台已收到");
+        await refreshBackend();
+        setTimeout(() => {
+          if (route === "publish") navigate("seller");
+          else render();
+        }, 500);
+      } catch (error) {
+        toast(error.message);
+        if (error.status === 401) {
+          SESSION = null;
+          syncSessionChrome();
+          navigate("login");
+        }
+      } finally {
+        if (document.contains(button)) {
+          button.disabled = false;
+          button.textContent = label;
+        }
+      }
+      return;
+    }
+
+    if (editTarget) {
+      const targetId = editTarget.listingId;
+      let target = userListings.find((l) => l.listingId === targetId);
+      if (!target) {
+        target = { ...editTarget };
+        userListings.unshift(target);
+      }
+      Object.assign(target, values, { img, images, phase: "PENDING", price: null, reason: null, note: "修改后重提" });
+      saveUserListings();
+      editTarget = null;
+      toast("已修改并重新提交审核");
+      setTimeout(() => navigate("seller"), 500);
+    } else {
+      const listingId = nextListingId();
+      const auctionId = nextAuctionId();
+      userListings.unshift({
+        listingId,
+        auctionId,
+        no: String(auctionId),
+        ...values,
+        img,
+        images,
+        phase: "PENDING",
+        price: null,
+        bids: 0,
+        seller: "seller_demo",
+        note: "新提交",
+      });
+      saveUserListings();
+      toast("已提交审核，审核台已收到");
+      setTimeout(() => navigate("seller"), 600);
+    }
+  });
+}
+
+function initReview() {
+  const modal = document.getElementById("reviewModal");
+  const closeModal = () => {
+    modal?.classList.remove("open");
+    modal?.setAttribute("aria-hidden", "true");
+  };
+  const openModal = (id) => {
+    const item = [...PENDING, ...userListings].find((l) => String(l.auctionId) === String(id));
+    if (!item || !modal) return;
+    const img = document.getElementById("rmImg");
+    if (img) {
+      img.src = item.img;
+      img.alt = item.title;
+    }
+    const body = document.getElementById("rmBody");
+    if (body) {
+      body.innerHTML = `
+        <div class="kicker">LOT ${item.no} · 待审核房源</div>
+        <h2>${item.title}</h2>
+        <p class="rm-addr">${item.address}${item.community ? " · " + item.community : ""}</p>
+        <div class="rm-specs">
+          <div><span>建筑面积</span><b>${item.area} ㎡</b></div>
+          <div><span>户型</span><b>${item.layout}</b></div>
+          <div><span>起拍价</span><b>${yuan(item.start)}</b></div>
+          <div><span>加价阶梯</span><b>${yuan(item.step)}</b></div>
+          <div><span>开拍时间</span><b>${apiClock(item.startAt)}</b></div>
+          <div><span>截止时间</span><b>${apiClock(item.endAt)}</b></div>
+          <div><span>委托方</span><b>${item.seller || "—"}</b></div>
+          <div><span>当前状态</span><b>待审核</b></div>
+        </div>
+        <p class="rm-note">审核通过后按上述时间上架；驳回请填写具体原因，卖方可修改后重新送审。</p>`;
+    }
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  };
+  document.querySelectorAll("[data-review-detail]").forEach((btn) => {
+    btn.addEventListener("click", () => openModal(btn.dataset.reviewDetail));
+  });
+  modal?.querySelector("[data-rm-close]")?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  document.querySelectorAll("[data-approve]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.approve;
+      if (window.AuctionAPI && SESSION) {
+        btn.disabled = true;
+        try {
+          await AuctionAPI.decide(key, "APPROVE");
+        } catch (error) {
+          toast(error.message);
+          btn.disabled = false;
+          return;
+        }
+      } else {
+        const item = userListings.find((l) => String(l.auctionId) === key);
+        if (item) {
+          item.phase = "UPCOMING";
+          item.note = "已通过审核";
+          saveUserListings();
+        }
+      }
+      const row = btn.closest(".review-row");
+      gsap.to(row, { opacity: 0, x: 30, height: 0, paddingTop: 0, paddingBottom: 0, marginBottom: 0, duration: .5, ease: "power2.inOut", onComplete: () => row.remove() });
+      toast(`LOT ${key} 已通过并上架`);
+      if (window.AuctionAPI && SESSION) {
+        setTimeout(async () => {
+          await refreshBackend();
+          if (route === "review") render();
+        }, 420);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-reject]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const row = btn.closest(".review-row");
+      if (row.querySelector(".reject-box")) return;
+      const box = document.createElement("div");
+      box.className = "reject-box";
+      box.innerHTML = `<input type="text" placeholder="填写驳回原因，例如：请补充单元号" aria-label="驳回原因"><button class="btn btn-primary sm" type="button" data-confirm-reject>确认驳回</button><button class="btn btn-ghost sm" type="button" data-cancel-reject>取消</button>`;
+      row.append(box);
+      const input = box.querySelector("input");
+      input.focus();
+      box.querySelector("[data-cancel-reject]").addEventListener("click", () => box.remove());
+      box.querySelector("[data-confirm-reject]").addEventListener("click", async () => {
+        const reason = input.value.trim();
+        if (!reason) {
+          input.focus();
+          return;
+        }
+        const key = btn.dataset.reject;
+        if (window.AuctionAPI && SESSION) {
+          const confirmButton = box.querySelector("[data-confirm-reject]");
+          confirmButton.disabled = true;
+          try {
+            await AuctionAPI.decide(key, "REJECT", reason);
+          } catch (error) {
+            toast(error.message);
+            confirmButton.disabled = false;
+            return;
+          }
+        } else {
+          const item = userListings.find((l) => String(l.auctionId) === key);
+          if (item) {
+            item.phase = "REJECTED";
+            item.reason = reason;
+            item.note = "已驳回";
+            saveUserListings();
+          }
+        }
+        gsap.to(row, { opacity: 0, x: 30, height: 0, paddingTop: 0, paddingBottom: 0, marginBottom: 0, duration: .45, ease: "power2.inOut", onComplete: () => row.remove() });
+        toast(`LOT ${key} 已驳回，卖方可以修改后重提`);
+        if (window.AuctionAPI && SESSION) {
+          setTimeout(async () => {
+            await refreshBackend();
+            if (route === "review") render();
+          }, 420);
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-unpublish]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.unpublish;
+      if (window.AuctionAPI && SESSION) {
+        btn.disabled = true;
+        try {
+          await AuctionAPI.unpublish(key);
+        } catch (error) {
+          toast(error.message);
+          btn.disabled = false;
+          return;
+        }
+      } else {
+        const item = userListings.find((l) => String(l.auctionId) === key);
+        if (item) {
+          item.phase = "WITHDRAWN";
+          saveUserListings();
+        }
+      }
+      const row = btn.closest(".review-row");
+      gsap.to(row, { opacity: 0, x: 30, height: 0, paddingTop: 0, paddingBottom: 0, marginBottom: 0, duration: .45, ease: "power2.inOut", onComplete: () => row.remove() });
+      toast(`LOT ${key} 已撤销发布`);
+      if (window.AuctionAPI && SESSION) {
+        setTimeout(async () => {
+          await refreshBackend();
+          if (route === "review") render();
+        }, 420);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-view-auction]").forEach((btn) => {
+    btn.addEventListener("click", () => openDetail(btn.dataset.viewAuction));
+  });
+}
+
+function initRegister() {
+  const form = document.getElementById("registerForm");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = form.elements.username.value.trim();
+    const password = form.elements.password.value;
+    const role = form.elements.role.value || "BIDDER";
+    if (!window.AuctionAPI || STATIC) {
+      toast("注册成功，请登录");
+      setTimeout(() => navigate("login"), 500);
+      return;
+    }
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      await AuctionAPI.register(username, password, role);
+      toast("注册成功，请登录");
+      setTimeout(() => navigate("login"), 600);
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      if (document.contains(button)) button.disabled = false;
+    }
+  });
+}
+
+function initLogin() {
+  document.querySelectorAll("[data-demo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelector("#loginForm [name=username]").value = btn.dataset.demo;
+      document.querySelector("#loginForm [name=password]").value = "demo-password";
+    });
+  });
+  const form = document.getElementById("loginForm");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!window.AuctionAPI || STATIC) {
+      toast("当前为静态预览模式");
+      return;
+    }
+    const username = form.elements.username.value.trim();
+    const password = form.elements.password.value;
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      SESSION = await AuctionAPI.login(username, password);
+      await refreshBackend();
+      toast(`欢迎回来，${SESSION.username}`);
+      route = roleHome(SESSION.role);
+      render();
+    } catch (error) {
+      toast(error.status === 401 ? "用户名或密码错误" : error.message);
+    } finally {
+      if (document.contains(button)) button.disabled = false;
+    }
+  });
+}
+
+function navigate(next) {
+  if (window.AuctionAPI && !STATIC) {
+    if (!SESSION && next !== "login" && next !== "register") {
+      next = "login";
+    } else if (API_ROUTES[next] && (!SESSION || !API_ROUTES[next].includes(SESSION.role))) {
+      toast("请使用对应角色账号登录");
+      next = SESSION ? roleHome(SESSION.role) : "login";
+    }
+  }
+  if (next === route) return;
+  clearInterval(timer);
+  if (STATIC) { route = next; render(); return; }
+  gsap.to("#app", { opacity: 0, y: 10, duration: .28, ease: "power2.in", onComplete: () => { route = next; render(); } });
+}
+
+function render() {
+  app.innerHTML = VIEWS[route]();
+  app.style.opacity = 1;
+  app.style.transform = "none";
+  document.querySelectorAll("[data-go]").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.go === route));
+  const switcher = document.querySelector(".switcher");
+  if (switcher) switcher.style.display = route === "catalog" ? "" : "none";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  animateIn();
+  if (route === "catalog") initCatalog();
+  if (route === "detail") initDetail();
+  if (route === "publish") initPublish();
+  if (route === "review") initReview();
+  if (route === "login") initLogin();
+  if (route === "seller") initSeller();
+  if (route === "register") initRegister();
+  if (route === "user") initUser();
+  if (route === "favorites") initWatch("favorites");
+  if (route === "history") initWatch("history");
+  if (route === "trades") initTrades();
+  ScrollTrigger.refresh();
+}
+
+document.addEventListener("click", (e) => {
+  const go = e.target.closest("[data-go]");
+  if (go) { e.preventDefault(); navigate(go.dataset.go); }
+});
+window.addEventListener("scroll", () => topbar.classList.toggle("is-stuck", window.scrollY > 8), { passive: true });
+
+document.addEventListener("click", async (e) => {
+  const button = e.target.closest("[data-logout]");
+  if (!button || !window.AuctionAPI || STATIC) return;
+  e.preventDefault();
+  await AuctionAPI.logout();
+  SESSION = null;
+  LOTS = [];
+  SELLER_LISTINGS = [];
+  PENDING = [];
+  PURCHASES = [];
+  userListings = [];
+  syncSessionChrome();
+  route = "login";
+  render();
+  toast("已退出登录");
+});
+
+let liveTimer = null;
+
+async function boot() {
+  if (STATIC || !window.AuctionAPI) {
+    initSearch();
+    render();
+    return;
+  }
+  try {
+    if (!localStorage.getItem("auction:api:init")) {
+      favorites = new Set();
+      history = [];
+      saveFavs();
+      saveHistory();
+      localStorage.setItem("auction:api:init", "1");
+    }
+    await loadBackendData();
+    syncSessionChrome();
+    if (!SESSION) route = "login";
+  } catch (error) {
+    toast(error.message);
+    route = "login";
+  }
+  initSearch();
+  render();
+  if (!liveTimer) {
+    liveTimer = setInterval(async () => {
+      if (!SESSION || !["favorites", "history"].includes(route)) return;
+      try {
+        const auctions = await AuctionAPI.listAuctions();
+        LOTS = auctions.map((item) => toLot(item));
+        render();
+      } catch {}
+    }, 20000);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

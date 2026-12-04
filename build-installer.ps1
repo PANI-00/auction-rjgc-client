@@ -1,0 +1,93 @@
+﻿# Builds release\LotAuction-Setup-1.0.0.exe as a self-contained Windows installer.
+# Includes Electron, the Spring Boot jar, a trimmed JRE, and portable MySQL.
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$runtime = Join-Path $root "release-runtime"
+$release = Join-Path $root "release"
+$unpacked = Join-Path $release "win-unpacked"
+$mysqlSource = Join-Path $root ".local\mysql-full\PFiles64\MySQL\MySQL Server 8.4"
+$electronZip = Join-Path $env:LOCALAPPDATA "electron\Cache\electron-v31.7.7-win32-x64.zip"
+$sevenZip = "C:\Program Files\7-Zip\7z.exe"
+$rcedit = Join-Path $root "desktop\node_modules\electron-winstaller\vendor\rcedit.exe"
+$makensis = Join-Path $env:LOCALAPPDATA "electron-builder\Cache\nsis\nsis-3.0.4.1\Bin\makensis.exe"
+$jlink = "D:\academy\java\bin\jlink.exe"
+
+foreach ($tool in @($electronZip, $sevenZip, $rcedit, $makensis, $jlink)) {
+  if (-not (Test-Path $tool)) { throw "Missing build tool: $tool" }
+}
+
+New-Item -ItemType Directory -Force -Path $runtime, $release | Out-Null
+
+Write-Host "[1/6] Packaging backend jar..."
+Push-Location $root
+try {
+  .\mvnw.cmd -q -s .local\maven-settings.xml -DskipTests package
+  if ($LASTEXITCODE -ne 0) { throw "Maven package failed." }
+} finally {
+  Pop-Location
+}
+Copy-Item (Join-Path $root "target\auction-rjgc-0.0.1-SNAPSHOT.jar") (Join-Path $runtime "backend.jar") -Force
+
+Write-Host "[2/6] Building trimmed JRE..."
+$jreDir = Join-Path $runtime "jre"
+if (Test-Path $jreDir) { Remove-Item $jreDir -Recurse -Force }
+& $jlink --add-modules java.base,java.compiler,java.desktop,java.instrument,java.management,java.naming,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sql,java.sql.rowset,java.transaction.xa,java.xml,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.management,jdk.unsupported,jdk.zipfs --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output $jreDir
+if ($LASTEXITCODE -ne 0) { throw "jlink failed." }
+
+Write-Host "[3/6] Staging portable MySQL..."
+$mysqlDir = Join-Path $runtime "mysql"
+if (Test-Path $mysqlDir) { Remove-Item $mysqlDir -Recurse -Force }
+New-Item -ItemType Directory -Force -Path (Join-Path $mysqlDir "bin"), (Join-Path $mysqlDir "share"), (Join-Path $mysqlDir "lib\plugin"), (Join-Path $mysqlDir "lib\private") | Out-Null
+Copy-Item (Join-Path $mysqlSource "bin\mysqld.exe"), (Join-Path $mysqlSource "bin\mysql.exe"), (Join-Path $mysqlSource "bin\mysqladmin.exe") (Join-Path $mysqlDir "bin")
+Copy-Item (Join-Path $mysqlSource "bin\*.dll") (Join-Path $mysqlDir "bin")
+Copy-Item (Join-Path $mysqlSource "share\*") (Join-Path $mysqlDir "share") -Recurse
+Copy-Item (Join-Path $mysqlSource "lib\plugin\*") (Join-Path $mysqlDir "lib\plugin") -Recurse
+Copy-Item (Join-Path $mysqlSource "lib\private\*") (Join-Path $mysqlDir "lib\private") -Recurse
+foreach ($dll in @("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll")) {
+  Copy-Item (Join-Path $env:WINDIR "System32\$dll") (Join-Path $mysqlDir "bin\$dll") -Force
+}
+
+Write-Host "[4/6] Extracting Electron..."
+if (Test-Path $unpacked) { Remove-Item $unpacked -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $unpacked | Out-Null
+& $sevenZip x $electronZip ("-o" + $unpacked) -y | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Electron extraction failed." }
+Rename-Item (Join-Path $unpacked "electron.exe") "落槌.exe"
+Remove-Item (Join-Path $unpacked "resources\default_app.asar") -Force -ErrorAction SilentlyContinue
+
+Write-Host "[5/6] Staging application and resources..."
+$app = Join-Path $unpacked "resources\app"
+New-Item -ItemType Directory -Force -Path (Join-Path $app "assets"), (Join-Path $unpacked "resources\backend") | Out-Null
+Copy-Item (Join-Path $root "desktop\main.js"), (Join-Path $root "desktop\preload.js") $app
+Copy-Item (Join-Path $root "desktop\assets\icon.ico"), (Join-Path $root "desktop\assets\icon.png") (Join-Path $app "assets")
+@'
+{
+  "name": "lot-auction-desktop",
+  "version": "1.0.0",
+  "description": "Lot Auction desktop",
+  "main": "main.js"
+}
+'@ | Set-Content -Encoding utf8 (Join-Path $app "package.json")
+Copy-Item (Join-Path $root "frontend\prototypes") (Join-Path $unpacked "resources\prototypes") -Recurse
+Copy-Item (Join-Path $runtime "backend.jar") (Join-Path $unpacked "resources\backend\backend.jar")
+Copy-Item (Join-Path $runtime "jre") (Join-Path $unpacked "resources\jre") -Recurse
+Copy-Item (Join-Path $runtime "mysql") (Join-Path $unpacked "resources\mysql") -Recurse
+Copy-Item (Join-Path $root "db") (Join-Path $unpacked "resources\db") -Recurse
+
+$appExe = Join-Path $unpacked "落槌.exe"
+$resourceExe = Join-Path $unpacked "LotAuction.exe"
+Copy-Item $appExe $resourceExe -Force
+& $rcedit $resourceExe --set-icon (Join-Path $root "desktop\assets\icon.ico") --set-file-version "1.0.0.0" --set-product-version "1.0.0.0" --set-version-string "ProductName" "落槌" --set-version-string "FileDescription" "落槌 · 商品房竞拍" --set-version-string "CompanyName" "落槌" --set-version-string "LegalCopyright" "落槌" --set-version-string "OriginalFilename" "落槌.exe"
+if ($LASTEXITCODE -ne 0) { throw "rcedit failed." }
+Move-Item $resourceExe $appExe -Force
+
+Write-Host "[6/6] Building NSIS installer..."
+Push-Location $root
+try {
+  & $makensis /V3 "installer\installer.nsi"
+  if ($LASTEXITCODE -ne 0) { throw "NSIS build failed." }
+} finally {
+  Pop-Location
+}
+
+Write-Host "Done: $release\LotAuction-Setup-1.0.0.exe"
