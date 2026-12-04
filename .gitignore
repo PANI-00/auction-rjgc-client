@@ -1,0 +1,9 @@
+node_modules/
+target/
+.local/
+release/
+release-runtime/
+application-local.yml
+*.exe
+*.log
+desktop/shot-*.png

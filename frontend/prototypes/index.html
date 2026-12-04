@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落槌 · 前端风格提案</title>
+<style>
+:root{
+  --ink:#0b0a08; --ink-2:#120f0b; --paper:#f2ece1; --muted:#8d8678;
+  --gold:#c8a464; --line:rgba(200,164,100,.2);
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --sans:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.7}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 15% 0%,rgba(200,164,100,.09),transparent 70%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+header{padding:clamp(46px,7vw,86px) 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.36em;color:var(--gold);text-transform:uppercase;margin-bottom:22px}
+.eyebrow::before{content:"";width:44px;height:1px;background:var(--gold)}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,4.4vw,54px);line-height:1.24;letter-spacing:.03em}
+h1 em{font-style:normal;color:#e2c88f}
+.sub{margin-top:18px;max-width:62ch;color:var(--muted);font-size:13.5px;font-weight:300}
+.meta-row{display:flex;gap:26px;flex-wrap:wrap;margin-top:28px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.meta-row b{color:var(--paper);font-weight:500}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,26px);padding:clamp(34px,4vw,52px) 0}
+.card{border:1px solid var(--line);background:linear-gradient(170deg,rgba(200,164,100,.05),transparent 40%);display:flex;flex-direction:column;transition:border-color .4s ease,transform .4s ease;min-width:0}
+.card:hover{border-color:rgba(200,164,100,.5);transform:translateY(-4px)}
+.preview{position:relative;width:100%;overflow:hidden;background:#000;border-bottom:1px solid var(--line)}
+.preview iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:top left;pointer-events:none;display:block}.preview .open{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:14px;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.45));opacity:0;transition:opacity .35s}
+.preview:hover .open{opacity:1}
+.preview .open span{font-size:10px;letter-spacing:.16em;color:#fff;border:1px solid rgba(255,255,255,.4);padding:7px 12px;backdrop-filter:blur(6px)}
+.body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold)}
+.card h2{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:.04em}
+.desc{font-size:12.5px;color:var(--muted);line-height:1.85;flex:1}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.swatch{width:16px;height:16px;border:1px solid rgba(255,255,255,.14)}
+.token{font-family:var(--mono);font-size:9.5px;color:var(--muted);border:1px solid var(--line);padding:3px 7px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.card-foot a{font-size:10.5px;letter-spacing:.16em;color:var(--paper)}
+.card-foot a:hover{color:var(--gold)}
+.card-foot small{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em}
+
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding:0 0 clamp(50px,7vw,90px)}
+.note h3{font-family:var(--serif);font-weight:400;font-size:15px;letter-spacing:.1em;margin-bottom:12px;color:var(--gold)}
+.note p{font-size:12px;color:var(--muted);line-height:1.95}
+.note code{font-family:var(--mono);font-size:10.5px;color:#cfc6b5}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted)}
+@media(max-width:1000px){
+  .grid{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Design proposal</div>
+    <h1>落槌 · 两种界面性格<br><em>同一个后端</em>，两种表达方式。</h1>
+    <p class="sub">基于 auction-rjgc 现有 12 个接口与三角色工作台制作的两版高保真原型。每版均包含场次目录、场次详情与实时出价、卖方中心、审核台、用户中心（收藏 / 足迹 / 交易）和登录注册，可直接在浏览器中切换与试用。</p>
+    <div class="meta-row">
+      <span>后端 <b>Spring Boot 4 · :8051</b></span>
+      <span>接口 <b>12 endpoints</b></span>
+      <span>角色 <b>SELLER / REVIEWER / BIDDER</b></span>
+      <span>动效 <b>GSAP 3.15</b></span>
+      <span>字体 <b>Noto Serif SC / Noto Sans SC</b></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <article class="card">
+      <a class="preview" href="a-auction-house.html" target="_blank" title="打开 A 全屏">
+        <iframe src="a-auction-house.html?static=1" loading="lazy" title="样式 A 预览"></iframe>
+        <span class="open"><span>打开全屏 ↗</span></span>
+      </a>
+      <div class="body">
+        <span class="tag">STYLE A / AUCTION HOUSE</span>
+        <h2>拍卖行 · 博物馆式目录</h2>
+        <p class="desc">近黑暖调画布、铜金细线与宋体大字，把房源当作拍品编号陈列。适合强调稀缺性与仪式感，给卖方与高净值竞买人看。</p>
+        <div class="tokens">
+          <span class="token">#0B0A08</span><span class="token">#C8A464</span><span class="token">#F2ECE1</span>
+          <span class="token">Noto Serif SC</span><span class="token">0px radius</span>
+        </div>
+        <div class="card-foot"><a href="a-auction-house.html" target="_blank">打开原型 ↗</a><small>A / 01</small></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="preview" href="b-marketplace.html" target="_blank" title="打开 B 全屏">
+        <iframe src="b-marketplace.html?static=1" loading="lazy" title="样式 B 预览"></iframe>
+        <span class="open"><span>打开全屏 ↗</span></span>
+      </a>
+      <div class="body">
+        <span class="tag">STYLE B / MARKETPLACE</span>
+        <h2>市集 · 摄影优先的房产货架</h2>
+        <p class="desc">暖白底、陶土橙强调色、大圆角与柔和投影。信息密度低、决策路径短，接近大众熟悉的房源平台，适合竞买人日常浏览。</p>
+        <div class="tokens">
+          <span class="token">#FBF9F5</span><span class="token">#D8482A</span><span class="token">#1B1916</span>
+          <span class="token">Noto Sans SC</span><span class="token">22px radius</span>
+        </div>
+        <div class="card-foot"><a href="b-marketplace.html" target="_blank">打开原型 ↗</a><small>B / 02</small></div>
+      </div>
+    </article>
+  </div>
+
+  <section class="notes">
+    <div class="note">
+      <h3>统一的信息架构</h3>
+      <p>两版共用同一套页面：<code>场次目录 / 场次详情 / 卖方中心 / 审核台 / 用户中心 / 登录注册</code>。用户中心默认展示收藏与历史浏览，交易板块包含我卖出的、我发布的、我买到的。数据字段严格对齐接口 03–10。</p>
+    </div>
+    <div class="note">
+      <h3>动效原则</h3>
+      <p>只做三类动效：入场（遮帘、逐行、数字滚动）、状态变化（金色闪烁 / 价格跳动 / 出价插入）、指针反馈（卡片抬升、按钮扫光、收藏弹跳）。全部基于 GSAP，系统开启「减少动态效果」时会降级。</p>
+    </div>
+    <div class="note">
+      <h3>下一步</h3>
+      <p>选定方向后，把原型拆成真实前端：登录态与 401/403 处理、出价 409 冲突提示（PRICE_TOO_LOW / ALREADY_LEADING / INVALID_STEP）、详情 3 秒轮询、卖方驳回重提、审核员撤回发布，以及收藏 / 足迹 / 交易的服务端接口。</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>落槌 · 商品房竞拍 · 前端风格提案</span>
+    <span>AUCTION-RJGC / FRONTEND</span>
+  </footer>
+</div>
+<script>
+function fitPreviews(){
+  document.querySelectorAll('.preview').forEach((box) => {
+    const frame = box.querySelector('iframe');
+    const scale = box.clientWidth / 1440;
+    frame.style.transform = `scale(${scale})`;
+    box.style.height = (900 * scale) + 'px';
+  });
+}
+window.addEventListener('resize', fitPreviews);
+window.addEventListener('load', fitPreviews);
+fitPreviews();
+</script>
+</body>
+</html>

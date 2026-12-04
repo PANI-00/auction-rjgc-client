@@ -1,0 +1,62 @@
+{
+  "name": "lot-auction-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "落槌 · 商品房竞拍桌面客户端",
+  "author": "落槌",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "shot": "electron . --shot",
+    "dist": "powershell -NoProfile -ExecutionPolicy Bypass -File ../build-installer.ps1"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lot.auction",
+    "productName": "落槌",
+    "copyright": "落槌",
+    "asar": true,
+    "directories": {
+      "output": "../release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "assets/icon.ico",
+      "assets/icon.png"
+    ],
+    "extraResources": [
+      { "from": "../frontend/prototypes", "to": "prototypes" },
+      { "from": "../release-runtime/backend.jar", "to": "backend/backend.jar" },
+      { "from": "../release-runtime/jre", "to": "jre" },
+      { "from": "../release-runtime/mysql", "to": "mysql" },
+      { "from": "../db", "to": "db" }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "artifactName": "LotAuction-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "落槌",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
