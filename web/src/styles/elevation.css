@@ -1,0 +1,44 @@
+/* 卡片层级：A 用 1px 金线，B 用阴影分层。只引用语义 token。 */
+
+.surface {
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+[data-theme='a'] .surface,
+[data-theme='a'] .auction-card,
+[data-theme='a'] .detail-side,
+[data-theme='a'] .catalog-toolbar,
+[data-theme='a'] .auth-card,
+[data-theme='a'] .result-panel {
+  border: 1px solid var(--border-card);
+  box-shadow: none;
+  transition:
+    border-color 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+[data-theme='a'] .surface:hover,
+[data-theme='a'] .auction-card:hover {
+  border-color: var(--border-card-hover);
+}
+
+[data-theme='b'] .surface,
+[data-theme='b'] .auction-card,
+[data-theme='b'] .detail-side,
+[data-theme='b'] .catalog-toolbar,
+[data-theme='b'] .auth-card,
+[data-theme='b'] .result-panel {
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+[data-theme='b'] .surface:hover,
+[data-theme='b'] .auction-card:hover {
+  border-color: var(--border-card-hover);
+  box-shadow: var(--shadow-card-hover);
+}

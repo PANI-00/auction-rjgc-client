@@ -8,6 +8,9 @@
   "scripts": {
     "start": "electron .",
     "shot": "electron . --shot",
+    "build:web": "npm --prefix ../web run build",
+    "prestart": "npm run build:web",
+    "predist": "npm run build:web",
     "dist": "powershell -NoProfile -ExecutionPolicy Bypass -File ../build-installer.ps1"
   },
   "devDependencies": {
@@ -31,7 +34,7 @@
       "assets/icon.png"
     ],
     "extraResources": [
-      { "from": "../frontend/prototypes", "to": "prototypes" },
+      { "from": "../web/dist", "to": "web" },
       { "from": "../release-runtime/backend.jar", "to": "backend/backend.jar" },
       { "from": "../release-runtime/jre", "to": "jre" },
       { "from": "../release-runtime/mysql", "to": "mysql" },

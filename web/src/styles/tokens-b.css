@@ -1,0 +1,21 @@
+/* B · 市集（浅色）
+   原值取自 frontend/prototypes/b-marketplace.html，与 docs/DESIGN_DIRECTION.md §2.2 一致。 */
+[data-theme='b'] {
+  --canvas: #fbf9f5;
+  --surface: #ffffff;
+  --ink: #1b1916;
+  --body: #46413a;
+  --muted: #8b8377;
+  --line: #e9e2d6;
+  --line-strong: #d8cfc0;
+  --accent: #d8482a;
+  --accent-dark: #b6371b;
+  --accent-soft: #fceee9;
+  --green: #2f7d5d;
+  --green-soft: #e8f3ed;
+  --radius: 22px;
+  --shadow: 0 2px 4px rgba(27,25,22,.02), 0 12px 28px -12px rgba(27,25,22,.14);
+  --shadow-hover: 0 3px 6px rgba(27,25,22,.03), 0 24px 48px -20px rgba(27,25,22,.24);
+  --sans: "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --ease: cubic-bezier(.22,.61,.36,1);
+}

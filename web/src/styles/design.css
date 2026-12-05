@@ -1,0 +1,329 @@
+/* 视觉终稿层（设计总监）。
+   最后加载，覆盖 app.css 中的历史规则；只引用语义 token，不写原始色值。
+   A · 拍卖行：夜色、铜金细线、衬线、编号。B · 市集：暖白、陶土橙、摄影卡、粗体。
+   业务结构与交互不在此文件内处理。 */
+
+/* ---------- 全局：数字与纸感 ---------- */
+
+/* 默认用 lining 数字：Cormorant 的 old-style 数字在倒计时和价格里会“跳”。 */
+.price-value,
+.countdown-value,
+.featured-lot-number,
+.card-lot,
+.bid-amount-input,
+[data-numeric],
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+[data-theme='a'] body,
+[data-theme='a'] .app-shell {
+  background-color: var(--surface-page);
+}
+
+/* A 版：极淡的纸纹，让夜色底不是死黑。 */
+[data-theme='a'] .app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .8  0 0 0 0 .66  0 0 0 0 .39  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  letter-spacing: 0.02em;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    box-shadow 0.35s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+[data-theme='a'] .btn-primary {
+  background: linear-gradient(180deg, #d8b877 0%, #c8a464 100%);
+  color: var(--ink);
+  border: 1px solid #c8a464;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 28px -14px rgba(200, 164, 100, 0.7);
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+[data-theme='a'] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e6cb94 0%, #d3af70 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 14px 34px -14px rgba(226, 200, 143, 0.8);
+  transform: translateY(-1px);
+}
+
+[data-theme='a'] .btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(200, 164, 100, 0.42);
+}
+
+[data-theme='a'] .btn-secondary:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  background: rgba(200, 164, 100, 0.06);
+}
+
+[data-theme='b'] .btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 12px 26px -14px rgba(216, 72, 42, 0.75);
+}
+
+[data-theme='b'] .btn-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px -14px rgba(216, 72, 42, 0.85);
+}
+
+[data-theme='b'] .btn-secondary {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+[data-theme='b'] .btn-secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+/* ---------- 顶栏 ---------- */
+
+[data-theme='b'] .app-topbar {
+  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+[data-theme='a'] .brand-main {
+  font-family: var(--serif);
+  letter-spacing: 0.18em;
+}
+
+/* ---------- 目录卡片 ---------- */
+
+[data-theme='a'] .auction-card {
+  border: 1px solid var(--border-card);
+  border-radius: 2px;
+  background: var(--surface-card);
+  transition:
+    border-color 0.35s var(--ease),
+    transform 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+}
+
+[data-theme='a'] .auction-card:hover {
+  border-color: var(--border-card-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 26px 56px -28px #000;
+}
+
+[data-theme='b'] .auction-card {
+  border: 1px solid transparent;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(27, 25, 22, 0.04),
+    0 14px 30px -18px rgba(27, 25, 22, 0.22);
+  transition:
+    transform 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+}
+
+[data-theme='b'] .auction-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 2px 4px rgba(27, 25, 22, 0.04),
+    0 28px 52px -22px rgba(27, 25, 22, 0.3);
+}
+
+[data-theme='b'] .card-title {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+[data-theme='b'] .price-value,
+[data-theme='b'] .countdown-value {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+[data-theme='a'] .card-lot {
+  font-family: var(--latin);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 徽标与直播点 ---------- */
+
+[data-theme='b'] .phase-badge {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='a'] .phase-badge {
+  border-radius: 1px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 精选大图 ---------- */
+
+[data-theme='b'] .featured-lot-title,
+[data-theme='b'] .featured-lot-content h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='b'] .featured-lot {
+  border-radius: 28px;
+}
+
+[data-theme='a'] .featured-lot {
+  border-radius: 2px;
+}
+
+/* ---------- 出价面板 ---------- */
+
+[data-theme='a'] .bid-panel {
+  border: 1px solid var(--border-card);
+  border-radius: 2px;
+  background: var(--surface-card);
+}
+
+[data-theme='b'] .bid-panel {
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -26px rgba(27, 25, 22, 0.28);
+}
+
+[data-theme='b'] .bid-submit {
+  border-radius: 999px;
+}
+
+[data-theme='a'] .bid-submit {
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Chip 与 Kbd ---------- */
+
+[data-theme='b'] .chip {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+[data-theme='b'] .chip.is-active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+[data-theme='a'] .chip {
+  border-radius: 1px;
+  letter-spacing: 0.04em;
+}
+
+[data-theme='a'] .chip.is-active {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.kbd {
+  font-variant-numeric: lining-nums;
+}
+
+[data-theme='a'] .kbd {
+  font-family: var(--latin);
+  font-size: 0.8rem;
+  border-radius: 1px;
+}
+
+/* 图片上的快捷键提示：深底白字，保证对比度。 */
+.card-key-hint,
+.card-media .kbd {
+  background: rgba(11, 10, 8, 0.72);
+  color: #f2ece1;
+  border: 1px solid rgba(242, 236, 225, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---------- 输入框 ---------- */
+
+[data-theme='b'] .topbar-search,
+[data-theme='b'] .filter-bar input,
+[data-theme='b'] .filter-bar select {
+  border-radius: 999px;
+}
+
+[data-theme='a'] .topbar-search,
+[data-theme='a'] .filter-bar input {
+  border-radius: 1px;
+}
+
+/* ---------- 登录页：A 版斜切拼贴、B 版居中大卡 ---------- */
+
+[data-theme='b'] .auth-card {
+  border-radius: 28px;
+  box-shadow: 0 30px 60px -36px rgba(27, 25, 22, 0.35);
+}
+
+/* ---------- 可访问性：焦点环不可被覆盖掉 ---------- */
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+
+/* 图片上的 B 版徽标：实心白底，保证在摄影图上可读。 */
+[data-theme='b'] .card-media .phase-badge,
+[data-theme='b'] .featured-lot .phase-badge {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  border: none;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* A 版图片上的编号与徽标：近黑半透明底 + 金细线，不再是灰色玻璃块。 */
+[data-theme='a'] .card-lot,
+[data-theme='a'] .featured-lot-number {
+  background: rgba(11, 10, 8, 0.78);
+  color: var(--gold-bright);
+  border: 1px solid rgba(200, 164, 100, 0.45);
+  border-radius: 1px;
+  padding: 2px 10px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-theme='a'] .card-media .phase-badge,
+[data-theme='a'] .featured-lot .phase-badge {
+  background: rgba(11, 10, 8, 0.78);
+  border: 1px solid rgba(200, 164, 100, 0.4);
+  color: var(--paper);
+}
+
+/* 输入框焦点由 .input-shell:focus-within 统一呈现，input 自身不再叠加描边 */
+.input-control:focus,
+.input-control:focus-visible {
+  outline: none;
+}
+

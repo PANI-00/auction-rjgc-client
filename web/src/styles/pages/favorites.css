@@ -1,0 +1,122 @@
+.favorites-page .section-title {
+  margin: 7px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.favorite-card {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  overflow: hidden;
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.favorite-card.is-removing {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.favorite-media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-input);
+}
+
+.favorite-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.favorite-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-muted);
+}
+
+.favorite-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.favorite-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn.favorite-remove {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn.favorite-remove:hover:not(:disabled) {
+  border: 0;
+  background: transparent;
+  color: var(--state-danger);
+}
+
+.btn.favorite-remove > svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.favorite-title {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.favorite-title:hover {
+  color: var(--accent);
+}
+
+.favorite-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.favorites-empty-action {
+  display: flex;
+  justify-content: center;
+  margin-top: -20px;
+}
+
+@media (max-width: 1080px) {
+  .favorites-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .favorite-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .favorite-media {
+    aspect-ratio: 16 / 10;
+  }
+}

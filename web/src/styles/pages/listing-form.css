@@ -1,0 +1,137 @@
+.listing-form-page .section-title {
+  margin: 7px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1;
+}
+
+.listing-reject {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--state-danger);
+  background: color-mix(in srgb, var(--state-danger) 7%, var(--surface-card));
+  color: var(--state-danger);
+}
+
+.listing-reject strong {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.listing-reject p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.listing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.listing-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.listing-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.listing-form-grid .is-full {
+  grid-column: 1 / -1;
+}
+
+.listing-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listing-label {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.listing-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.listing-preview {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.listing-preview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.listing-preview .auction-card {
+  cursor: default;
+}
+
+.listing-preview .is-preview .card-key-hint {
+  display: none;
+}
+
+.listing-preview-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.listing-form-back {
+  display: flex;
+  justify-content: center;
+  margin-top: -28px;
+}
+
+@media (max-width: 1180px) {
+  .listing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing-preview {
+    position: static;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 620px) {
+  .listing-form {
+    padding: 18px;
+  }
+
+  .listing-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing-form-grid .is-full {
+    grid-column: auto;
+  }
+
+  .listing-form-actions {
+    flex-direction: column-reverse;
+  }
+}

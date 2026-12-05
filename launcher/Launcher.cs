@@ -16,9 +16,10 @@ namespace LotLauncher
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             string root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
-            if (!File.Exists(Path.Combine(root, "pom.xml")))
+            if (!File.Exists(Path.Combine(root, "desktop", "main.js")) ||
+                !File.Exists(Path.Combine(root, "web", "dist", "index.html")))
             {
-                MessageBox.Show("请把启动器放在 auction-rjgc 项目根目录后再运行。",
+                MessageBox.Show("请把启动器放在 auction-rjgc-client 项目根目录后再运行。",
                     "落槌启动器", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -155,10 +156,6 @@ namespace LotLauncher
                 {
                     StartBackend();
                 }
-                if (!PortOpen(8052))
-                {
-                    StartFrontend();
-                }
                 SetStatus("正在打开落槌…");
                 StartElectron();
                 Thread.Sleep(700);
@@ -183,14 +180,17 @@ namespace LotLauncher
         private void StartMysql()
         {
             SetStatus("正在启动 MySQL…");
-            string baseDir = Path.Combine(root, ".local", "mysql-full", "PFiles64", "MySQL", "MySQL Server 8.4");
+            string baseDir = Path.Combine(root, "release-runtime", "mysql");
             string dataDir = Path.Combine(root, ".local", "mysql-data");
             string mysqld = Path.Combine(baseDir, "bin", "mysqld.exe");
             if (!File.Exists(mysqld))
             {
-                throw new Exception("找不到内置 MySQL：\n" + mysqld + "\n\n请确认 .local\\mysql-full 没有被删除。");
+                throw new Exception("找不到内置 MySQL：\n" + mysqld +
+                    "\n\n请确认 release-runtime\\mysql 没有被删除。");
             }
-            if (!Directory.Exists(Path.Combine(dataDir, "mysql")))
+            bool fresh = !Directory.Exists(Path.Combine(dataDir, "mysql"));
+            Directory.CreateDirectory(dataDir);
+            if (fresh)
             {
                 SetStatus("正在初始化数据库…");
                 string initLog = Path.Combine(logs, "mysql-init.log");
@@ -209,32 +209,63 @@ namespace LotLauncher
             {
                 throw new Exception("MySQL 未能在 45 秒内启动。\n请查看 .local\\mysql-data 下的错误日志。");
             }
+            if (fresh)
+            {
+                SeedDatabase();
+            }
+        }
+
+        private void SeedDatabase()
+        {
+            SetStatus("正在写入演示数据…");
+            string db = Path.Combine(root, "db");
+            string[] scripts = new string[]
+            {
+                "schema.sql",
+                "migrate-auction-withdrawn.sql",
+                "migrate-property-community.sql",
+                "demo-user.sql",
+                "demo-data.sql",
+            };
+            foreach (string name in scripts)
+            {
+                string file = Path.Combine(db, name);
+                if (!File.Exists(file)) continue;
+                RunSql(file);
+            }
+            File.WriteAllText(Path.Combine(root, ".local", "mysql-data", ".seeded"),
+                DateTime.Now.ToString("o"));
+        }
+
+        private void RunSql(string file)
+        {
+            string mysql = Path.Combine(root, "release-runtime", "mysql", "bin", "mysql.exe");
+            string log = Path.Combine(logs, "mysql-seed.log");
+            RunWait("cmd.exe",
+                "/c \"\"" + mysql + "\" --port=3306 -u root --skip-password --default-character-set=utf8mb4 < \"" +
+                file + "\" >> \"" + log + "\" 2>&1\"",
+                root, 120, "导入 " + Path.GetFileName(file) + " 失败，请查看 " + log);
         }
 
         private void StartBackend()
         {
             SetStatus("正在启动后端…");
+            string java = Path.Combine(root, "release-runtime", "jre", "bin", "java.exe");
+            string jar = Path.Combine(root, "release-runtime", "backend.jar");
+            if (!File.Exists(java) || !File.Exists(jar))
+            {
+                throw new Exception("找不到内置后端：\n" + jar +
+                    "\n\n请确认 release-runtime\\backend.jar 与 jre 没有被删除。");
+            }
             string log = Path.Combine(logs, "backend.log");
             RunDetached("cmd.exe",
-                "/c mvnw.cmd -s .local\\maven-settings.xml spring-boot:run > \"" + log + "\" 2>&1",
-                root, null);
+                "/c \"\"" + java + "\" -jar \"" + jar + "\" --server.port=8051 --server.address=127.0.0.1" +
+                " --spring.datasource.url=jdbc:mysql://127.0.0.1:3306/property_auction" +
+                " --spring.datasource.username=root --spring.datasource.password= > \"" + log + "\" 2>&1\"",
+                root);
             if (!WaitPort(8051, 150, "正在启动后端"))
             {
                 throw new Exception("后端未能在 150 秒内启动。\n请查看 " + log);
-            }
-        }
-
-        private void StartFrontend()
-        {
-            SetStatus("正在启动前端…");
-            string log = Path.Combine(logs, "frontend.log");
-            RunDetached("cmd.exe",
-                "/c npm start > \"" + log + "\" 2>&1",
-                Path.Combine(root, "frontend"),
-                "http://127.0.0.1:8051");
-            if (!WaitPort(8052, 45, "正在启动前端"))
-            {
-                throw new Exception("前端未能在 45 秒内启动。\n请查看 " + log);
             }
         }
 
@@ -324,16 +355,12 @@ namespace LotLauncher
             }
         }
 
-        private static void RunDetached(string file, string arguments, string workdir, string backendUrl)
+        private static void RunDetached(string file, string arguments, string workdir)
         {
             ProcessStartInfo info = new ProcessStartInfo(file, arguments);
             info.WorkingDirectory = workdir;
             info.UseShellExecute = false;
             info.CreateNoWindow = true;
-            if (!String.IsNullOrEmpty(backendUrl))
-            {
-                info.EnvironmentVariables["BACKEND_URL"] = backendUrl;
-            }
             Process.Start(info);
         }
 

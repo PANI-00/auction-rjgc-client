@@ -19,14 +19,30 @@ foreach ($tool in @($electronZip, $sevenZip, $rcedit, $makensis, $jlink)) {
 New-Item -ItemType Directory -Force -Path $runtime, $release | Out-Null
 
 Write-Host "[1/6] Packaging backend jar..."
-Push-Location $root
+$backendRoot = $root
+if (-not (Test-Path (Join-Path $backendRoot "pom.xml"))) {
+  $sibling = Join-Path $root "..\auction-rjgc"
+  if (Test-Path (Join-Path $sibling "pom.xml")) {
+    $backendRoot = (Resolve-Path $sibling).Path
+  } elseif ($env:BACKEND_REPO -and (Test-Path (Join-Path $env:BACKEND_REPO "pom.xml"))) {
+    $backendRoot = (Resolve-Path $env:BACKEND_REPO).Path
+  } else {
+    throw "Missing backend Maven project. Set BACKEND_REPO or place auction-rjgc next to this repository."
+  }
+}
+$mavenSettings = Join-Path $backendRoot ".local\maven-settings.xml"
+Push-Location $backendRoot
 try {
-  .\mvnw.cmd -q -s .local\maven-settings.xml -DskipTests package
+  if (Test-Path $mavenSettings) {
+    .\mvnw.cmd -q -s $mavenSettings -DskipTests package
+  } else {
+    .\mvnw.cmd -q -DskipTests package
+  }
   if ($LASTEXITCODE -ne 0) { throw "Maven package failed." }
 } finally {
   Pop-Location
 }
-Copy-Item (Join-Path $root "target\auction-rjgc-0.0.1-SNAPSHOT.jar") (Join-Path $runtime "backend.jar") -Force
+Copy-Item (Join-Path $backendRoot "target\auction-rjgc-0.0.1-SNAPSHOT.jar") (Join-Path $runtime "backend.jar") -Force
 
 Write-Host "[2/6] Building trimmed JRE..."
 $jreDir = Join-Path $runtime "jre"
@@ -68,7 +84,7 @@ Copy-Item (Join-Path $root "desktop\assets\icon.ico"), (Join-Path $root "desktop
   "main": "main.js"
 }
 '@ | Set-Content -Encoding utf8 (Join-Path $app "package.json")
-Copy-Item (Join-Path $root "frontend\prototypes") (Join-Path $unpacked "resources\prototypes") -Recurse
+Copy-Item (Join-Path $root "web\dist") (Join-Path $unpacked "resources\web") -Recurse
 Copy-Item (Join-Path $runtime "backend.jar") (Join-Path $unpacked "resources\backend\backend.jar")
 Copy-Item (Join-Path $runtime "jre") (Join-Path $unpacked "resources\jre") -Recurse
 Copy-Item (Join-Path $runtime "mysql") (Join-Path $unpacked "resources\mysql") -Recurse
@@ -91,3 +107,7 @@ try {
 }
 
 Write-Host "Done: $release\LotAuction-Setup-1.0.0.exe"
+$installer = Join-Path $release "LotAuction-Setup-1.0.0.exe"
+$hash = (Get-FileHash $installer -Algorithm SHA256).Hash
+"$hash  LotAuction-Setup-1.0.0.exe" | Set-Content -Encoding ascii (Join-Path $release "SHA256.txt")
+Write-Host "SHA256: $hash"

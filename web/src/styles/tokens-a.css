@@ -1,0 +1,18 @@
+/* A · 拍卖行（深色）
+   原值取自 frontend/prototypes/a-auction-house.html，与 docs/DESIGN_DIRECTION.md §2.1 一致。 */
+[data-theme='a'] {
+  --ink: #0b0a08;
+  --ink-2: #12100c;
+  --ink-3: #181510;
+  --paper: #f2ece1;
+  --paper-dim: #c8c1b4;
+  --muted: #8d8678;
+  --gold: #c8a464;
+  --gold-bright: #e2c88f;
+  --line: rgba(200,164,100,.18);
+  --line-soft: rgba(242,236,225,.09);
+  --serif: "Noto Serif SC","Songti SC","SimSun",serif;
+  --latin: "Cormorant Garamond",Georgia,serif;
+  --sans: "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --ease: cubic-bezier(.22,.61,.36,1);
+}

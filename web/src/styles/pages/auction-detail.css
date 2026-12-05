@@ -1,0 +1,17 @@
+.detail-crumb-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.detail-favorite {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.detail-favorite svg {
+  width: 14px;
+  height: 14px;
+}

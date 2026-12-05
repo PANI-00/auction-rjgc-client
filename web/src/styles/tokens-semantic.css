@@ -1,0 +1,97 @@
+/* 语义 token：组件只允许使用这一层，不直接引用原始色值。
+   主题切换通过 <html data-theme="a|b"> 完成，组件内不出现主题分支。 */
+
+html[data-theme='a'] {
+  color-scheme: dark;
+}
+
+html[data-theme='b'] {
+  color-scheme: light;
+}
+
+[data-theme='a'] {
+  --surface-page: var(--ink);
+  --surface-card: #141210;
+  --surface-input: var(--ink-3);
+
+  --text-primary: var(--paper);
+  --text-secondary: var(--paper-dim);
+  --text-muted: var(--muted);
+
+  --border-default: var(--line-soft);
+  --border-strong: var(--line);
+  --border-card: rgba(200,164,100,.22);
+  --border-card-hover: rgba(200,164,100,.6);
+
+  --accent: var(--gold);
+  --accent-hover: var(--gold-bright);
+  --accent-contrast: var(--ink);
+  --price-accent: var(--gold-bright);
+  --focus-ring: var(--gold-bright);
+
+  --state-live: var(--gold-bright);
+  --state-upcoming: var(--paper-dim);
+  --state-sold: var(--gold);
+  --state-unsold: var(--muted);
+  --state-leading: var(--gold);
+  --state-leading-contrast: var(--ink);
+  --state-leading-surface: var(--gold);
+  --state-sold-surface: color-mix(in srgb, var(--gold) 12%, transparent);
+  --state-unsold-surface: color-mix(in srgb, var(--muted) 10%, transparent);
+  --state-danger: #c4553e;
+  --live-dot: #d9704f;
+  --overlay-bg: rgba(11,10,8,.78);
+  --overlay-text: #f2ece1;
+
+  --radius-card: 2px;
+  --shadow-card: none;
+  --shadow-card-hover: 0 20px 50px -20px #000;
+
+  --font-display: var(--serif);
+  --font-body: var(--sans);
+  --font-number: var(--latin);
+}
+
+[data-theme='b'] {
+  --surface-page: var(--canvas);
+  --surface-card: var(--surface);
+  --surface-input: var(--surface);
+
+  --text-primary: var(--ink);
+  --text-secondary: var(--body);
+  --text-muted: var(--muted);
+
+  --border-default: var(--line);
+  --border-strong: var(--line-strong);
+  --border-card: var(--line);
+  --border-card-hover: var(--line-strong);
+
+  /* B 的原始 --accent 与语义 --accent 同名，显式复用同值，避免 var(--accent) 自引用。 */
+  --accent: #d8482a;
+  --accent-hover: var(--accent-dark);
+  --accent-contrast: #ffffff;
+  --price-accent: var(--accent);
+  --focus-ring: var(--accent);
+
+  --state-live: var(--accent);
+  --state-upcoming: var(--muted);
+  --state-sold: var(--green);
+  --state-unsold: var(--muted);
+  --state-leading: var(--accent-dark);
+  --state-leading-contrast: var(--accent-dark);
+  --state-leading-surface: var(--accent-soft);
+  --state-sold-surface: var(--green-soft);
+  --state-unsold-surface: color-mix(in srgb, var(--muted) 10%, transparent);
+  --state-danger: var(--accent-dark);
+  --live-dot: var(--accent);
+  --overlay-bg: rgba(11,10,8,.78);
+  --overlay-text: #f2ece1;
+
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow);
+  --shadow-card-hover: var(--shadow-hover);
+
+  --font-display: var(--sans);
+  --font-body: var(--sans);
+  --font-number: var(--sans);
+}

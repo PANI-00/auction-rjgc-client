@@ -13,9 +13,31 @@ const api = {
 
 contextBridge.exposeInMainWorld("lotDesktop", api);
 
-const FAV_KEY = "auction:demo:favs";
-const HIST_KEY = "auction:demo:history";
-const IMAGE_KEY = "auction:api:images";
+const FAV_KEY = "lot.favorites";
+const HIST_KEY = "lot.history";
+const IMAGE_PREFIX = "lot.images.";
+
+// 在页面脚本启动前把 Electron 侧主题/动效偏好写入 web 的 localStorage。
+try {
+  const params = new URLSearchParams(location.search);
+  const theme = params.get("theme");
+  if (theme === "a" || theme === "b") {
+    localStorage.setItem("lot.theme", theme);
+  }
+  const motion = params.get("motion");
+  if (motion === "on" || motion === "system") {
+    let prefs = {};
+    try {
+      const raw = localStorage.getItem("lot.prefs");
+      prefs = raw ? JSON.parse(raw) : {};
+      if (!prefs || typeof prefs !== "object") prefs = {};
+    } catch {
+      prefs = {};
+    }
+    prefs.reduceMotion = motion;
+    localStorage.setItem("lot.prefs", JSON.stringify(prefs));
+  }
+} catch {}
 
 const icons = {
   settings: '<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/></svg>',
@@ -77,15 +99,14 @@ html[data-dt-theme="a"] .dt-seg button.on{color:#161208}
 html.dt-reduce *{animation:none!important;transition:none!important}
 html[data-dt-theme="a"]{--dt-chrome-bg:rgba(18,16,12,.94);--dt-chrome-border:rgba(200,164,100,.24);--dt-chrome-fg:#f2ece1;--dt-hover:rgba(200,164,100,.12);--dt-accent:#c8a464;--dt-panel-bg:#12100c;--dt-panel-fg:#f2ece1;--dt-panel-muted:#8d8678;--dt-panel-line:rgba(200,164,100,.16);--dt-card:#181510}
 html[data-dt-theme="b"]{--dt-chrome-bg:rgba(255,255,255,.96);--dt-chrome-border:#e9e2d6;--dt-chrome-fg:#1b1916;--dt-hover:#f4f1ea;--dt-accent:#d8482a;--dt-panel-bg:#ffffff;--dt-panel-fg:#1b1916;--dt-panel-muted:#8b8377;--dt-panel-line:#ece5d9;--dt-card:#fbf9f5}
-html[data-dt-theme="a"] .topbar{padding-right:238px!important}
-html[data-dt-theme="b"] .topbar-inner{padding-right:214px!important}
-html[data-dt-theme] .switcher{display:none!important}
-html[data-dt-theme] .topbar{-webkit-app-region:drag}
-html[data-dt-theme] .topbar button,
-html[data-dt-theme] .topbar a,
-html[data-dt-theme] .topbar input,
-html[data-dt-theme] .topbar select,
-html[data-dt-theme] .topbar form{-webkit-app-region:no-drag}
+html[data-dt-theme] .app-topbar .topbar-inner{padding-right:154px}
+html[data-dt-theme] .theme-switch{display:none!important}
+html[data-dt-theme] .app-topbar{-webkit-app-region:drag}
+html[data-dt-theme] .app-topbar button,
+html[data-dt-theme] .app-topbar a,
+html[data-dt-theme] .app-topbar input,
+html[data-dt-theme] .app-topbar form,
+html[data-dt-theme] .app-topbar .no-drag{-webkit-app-region:no-drag}
 #dt-drag{height:14px}
 `;
 }
@@ -98,6 +119,20 @@ function countOf(key) {
   } catch {
     return 0;
   }
+}
+
+function imageCount() {
+  let total = 0;
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (!key || !key.startsWith(IMAGE_PREFIX)) continue;
+      total += countOf(key);
+    }
+  } catch {
+    return 0;
+  }
+  return total;
 }
 
 function inject(state) {
@@ -151,7 +186,7 @@ function inject(state) {
           <h4>本地数据</h4>
           <button class="dt-clear" data-clear="favs" type="button">清除我的收藏 <b>${countOf(FAV_KEY)}</b></button>
           <button class="dt-clear" data-clear="history" type="button">清除浏览足迹 <b>${countOf(HIST_KEY)}</b></button>
-          <button class="dt-clear" data-clear="images" type="button">清除本机图片缓存 <b>${countOf(IMAGE_KEY)}</b></button>
+          <button class="dt-clear" data-clear="images" type="button">清除本机图片缓存 <b>${imageCount()}</b></button>
         </section>
         <section>
           <h4>关于</h4>
@@ -221,10 +256,18 @@ function inject(state) {
 
   panel.querySelectorAll("[data-clear]").forEach((button) => {
     button.addEventListener("click", () => {
-      const key = button.dataset.clear === "favs" ? FAV_KEY
-        : button.dataset.clear === "history" ? HIST_KEY
-        : IMAGE_KEY;
-      localStorage.removeItem(key);
+      if (button.dataset.clear === "favs") {
+        localStorage.removeItem(FAV_KEY);
+      } else if (button.dataset.clear === "history") {
+        localStorage.removeItem(HIST_KEY);
+      } else {
+        const keys = [];
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith(IMAGE_PREFIX)) keys.push(key);
+        }
+        keys.forEach((key) => localStorage.removeItem(key));
+      }
       const count = button.querySelector("b");
       if (count) count.textContent = "已清除";
       setTimeout(() => location.reload(), 450);

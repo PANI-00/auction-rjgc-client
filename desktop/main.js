@@ -9,9 +9,9 @@ if (IS_PACKAGED) {
   app.setPath("userData", path.join(process.env.APPDATA || app.getPath("appData"), "LotAuction"));
 }
 const RESOURCES = process.resourcesPath;
-const PROTOTYPES = IS_PACKAGED
-  ? path.join(RESOURCES, "prototypes")
-  : path.join(__dirname, "..", "frontend", "prototypes");
+const WEB_DIST = IS_PACKAGED
+  ? path.join(RESOURCES, "web")
+  : path.join(__dirname, "..", "web", "dist");
 const UPLOADS = IS_PACKAGED
   ? path.join(app.getPath("userData"), "uploads")
   : path.join(__dirname, "..", ".local", "uploads");
@@ -19,10 +19,7 @@ const BACKEND = new URL(process.env.BACKEND_URL || (IS_PACKAGED ? "http://127.0.
 const MYSQL_PORT = 33306;
 const BACKEND_PORT = 18051;
 const cookieJar = new Map();
-const PAGES = {
-  a: "a-auction-house.html",
-  b: "b-marketplace.html",
-};
+const THEMES = new Set(["a", "b"]);
 const DEFAULTS = { theme: "b", zoom: 1, reduceMotion: false };
 
 const MIME = {
@@ -32,9 +29,13 @@ const MIME = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
+  ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
   ".ico": "image/x-icon",
+  ".map": "application/json; charset=utf-8",
 };
 
 let win = null;
@@ -65,7 +66,11 @@ function saveSettings() {
 }
 
 const chromeColor = (theme) => (theme === "a" ? "#0b0a08" : "#fbf9f5");
-const pageUrl = (theme) => `lot://app/${PAGES[theme] || PAGES.b}`;
+const pageUrl = (theme) => {
+  const safeTheme = THEMES.has(theme) ? theme : DEFAULTS.theme;
+  const motion = settings.reduceMotion ? "on" : "system";
+  return `lot://app/?theme=${safeTheme}&motion=${motion}`;
+};
 
 function cookieHeader() {
   return [...cookieJar.entries()].map(([name, value]) => `${name}=${value}`).join("; ");
@@ -149,12 +154,24 @@ async function servePrototype(request) {
   }
 
   const isUpload = pathname.startsWith("/uploads/");
-  const root = isUpload ? UPLOADS : PROTOTYPES;
+  const root = isUpload ? UPLOADS : WEB_DIST;
   const relative = (isUpload ? pathname.slice("/uploads/".length) : pathname.replace(/^\/+/, "")) || "index.html";
-  const file = path.normalize(path.join(root, relative));
-  if (!file.startsWith(root + path.sep) && file !== path.join(root, relative)) {
+  const base = path.resolve(root);
+  let file = path.resolve(base, relative);
+  if (file !== base && !file.startsWith(base + path.sep)) {
     return new Response("Forbidden", { status: 403 });
   }
+
+  // BrowserRouter 的深链接（/auctions/1、/me/trades）回退到 index.html。
+  if (!isUpload && !path.extname(relative) && !fs.existsSync(file)) {
+    file = path.join(base, "index.html");
+  }
+
+  // 本机上传优先；找不到时回退到后端 /uploads 静态资源。
+  if (isUpload && !fs.existsSync(file)) {
+    return proxyApi(request);
+  }
+
   try {
     const data = fs.readFileSync(file);
     const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
@@ -405,7 +422,7 @@ if (!hasLock) {
 app.whenReady().then(async () => {
   settings = loadSettings();
   const argTheme = process.argv.find((arg) => arg.startsWith("--theme="))?.split("=")[1];
-  if (argTheme && PAGES[argTheme]) settings.theme = argTheme;
+  if (argTheme && THEMES.has(argTheme)) settings.theme = argTheme;
 
   protocol.handle("lot", servePrototype);
 
@@ -436,16 +453,21 @@ app.whenReady().then(async () => {
             await new Promise((resolve) => setTimeout(resolve, 500));
           }
           if (process.argv.includes("--switch")) {
-            await win.webContents.executeJavaScript("document.querySelector('.dt-theme[data-theme=\"b\"]')?.click()");
+            const targetTheme = settings.theme === "a" ? "b" : "a";
+            await win.webContents.executeJavaScript(`document.querySelector('.dt-theme[data-theme="${targetTheme}"]')?.click()`);
             await new Promise((resolve) => setTimeout(resolve, 2600));
           }
           if (process.argv.includes("--shot-login")) {
             await win.webContents.executeJavaScript(`
               (function () {
-                const form = document.getElementById("loginForm");
+                const form = document.querySelector(".auth-form");
                 if (!form) return false;
-                form.elements.username.value = "buyer_a";
-                form.elements.password.value = "demo-password";
+                const inputs = form.querySelectorAll("input");
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+                setter.call(inputs[0], "buyer_a");
+                inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+                setter.call(inputs[1], "demo-password");
+                inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
                 form.requestSubmit();
                 return true;
               })()
@@ -453,7 +475,7 @@ app.whenReady().then(async () => {
             await new Promise((resolve) => setTimeout(resolve, 4000));
           }
           if (process.argv.includes("--shot-detail")) {
-            await win.webContents.executeJavaScript("openDetail(101)");
+            await win.webContents.executeJavaScript("location.assign('/auctions/1')");
             await new Promise((resolve) => setTimeout(resolve, 2500));
           }
           const image = await win.webContents.capturePage();
@@ -482,7 +504,7 @@ app.on("before-quit", () => {
 ipcMain.handle("app:get-state", () => settings);
 
 ipcMain.handle("app:set-theme", (_event, theme) => {
-  if (!PAGES[theme] || theme === settings.theme) return settings;
+  if (!THEMES.has(theme) || theme === settings.theme) return settings;
   settings.theme = theme;
   saveSettings();
   if (win) {
@@ -502,6 +524,7 @@ ipcMain.handle("app:set-zoom", (_event, zoom) => {
 ipcMain.handle("app:set-reduce-motion", (_event, value) => {
   settings.reduceMotion = Boolean(value);
   saveSettings();
+  if (win) win.loadURL(pageUrl(settings.theme));
   return settings;
 });
 

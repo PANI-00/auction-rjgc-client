@@ -1,0 +1,131 @@
+.image-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  border-radius: var(--radius-card);
+}
+
+.image-grid.is-dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+.image-slot-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.image-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px dashed var(--border-strong);
+  border-radius: min(var(--radius-card), 12px);
+  background: var(--surface-input);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.image-slot:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.image-slot-filled {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--border-default);
+  background: var(--surface-card);
+}
+
+.image-slot-filled img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-slot-filled.is-error {
+  border-color: var(--state-danger);
+}
+
+.image-cover-tag {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--overlay-bg);
+  color: var(--overlay-text);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.image-progress,
+.image-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--surface-page) 62%, transparent);
+  color: var(--overlay-text);
+  font-size: 11px;
+}
+
+.image-progress svg,
+.image-error svg {
+  animation: spin 1s linear infinite;
+}
+
+.image-error svg {
+  animation: none;
+}
+
+.image-remove {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--overlay-bg);
+  color: var(--overlay-text);
+}
+
+.image-slot-wrap:hover .image-remove,
+.image-slot-wrap:focus-within .image-remove {
+  display: grid;
+}
+
+.image-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .image-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
