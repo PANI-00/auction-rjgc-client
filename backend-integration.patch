@@ -1,0 +1,134 @@
+diff --git a/src/main/java/com/example/propertyauction/auction/persistence/AuctionReadMapper.java b/src/main/java/com/example/propertyauction/auction/persistence/AuctionReadMapper.java
+index b3d4abf..684c080 100644
+--- a/src/main/java/com/example/propertyauction/auction/persistence/AuctionReadMapper.java
++++ b/src/main/java/com/example/propertyauction/auction/persistence/AuctionReadMapper.java
+@@ -9,13 +9,15 @@ import org.apache.ibatis.annotations.Select;
+ @Mapper
+ public interface AuctionReadMapper {
+     String SNAPSHOT = """
+-            SELECT a.id AS auctionId, p.id AS listingId, p.seller_id AS sellerId, p.title, p.address, p.community, p.area,
++            SELECT a.id AS auctionId, p.id AS listingId, p.seller_id AS sellerId, s.username AS sellerName,
++                   p.title, p.address, p.community, p.area,
+                    p.layout, p.image_url AS imageUrl, a.start_price AS startPrice, a.step,
+                    a.start_at AS startAt, a.end_at AS endAt, a.status, a.reject_reason AS rejectReason,
+                    a.current_price AS currentPrice, a.leader_id AS leaderId, u.username AS leaderName,
+                    NOW(6) AS serverTime
+             FROM auction a
+             JOIN property p ON p.id = a.property_id
++            JOIN app_user s ON s.id = p.seller_id
+             LEFT JOIN app_user u ON u.id = a.leader_id
+             """;
+ 
+diff --git a/src/main/java/com/example/propertyauction/auction/persistence/AuctionSnapshot.java b/src/main/java/com/example/propertyauction/auction/persistence/AuctionSnapshot.java
+index 2203a69..ca7c412 100644
+--- a/src/main/java/com/example/propertyauction/auction/persistence/AuctionSnapshot.java
++++ b/src/main/java/com/example/propertyauction/auction/persistence/AuctionSnapshot.java
+@@ -4,7 +4,8 @@ import com.example.propertyauction.auction.AuctionStatus;
+ import java.math.BigDecimal;
+ import java.time.LocalDateTime;
+ 
+-public record AuctionSnapshot(long auctionId, long listingId, long sellerId, String title, String address, String community,
++public record AuctionSnapshot(long auctionId, long listingId, long sellerId, String sellerName,
++                              String title, String address, String community,
+                               BigDecimal area, String layout, String imageUrl, long startPrice, long step,
+                               LocalDateTime startAt, LocalDateTime endAt, AuctionStatus status, String rejectReason,
+                               Long currentPrice, Long leaderId, String leaderName, LocalDateTime serverTime) {
+diff --git a/src/main/java/com/example/propertyauction/auction/web/AuctionController.java b/src/main/java/com/example/propertyauction/auction/web/AuctionController.java
+index be23e65..76b23cd 100644
+--- a/src/main/java/com/example/propertyauction/auction/web/AuctionController.java
++++ b/src/main/java/com/example/propertyauction/auction/web/AuctionController.java
+@@ -76,11 +76,11 @@ public class AuctionController {
+ 
+     public record AuctionSummary(long auctionId, long listingId, String title, String community, BigDecimal area, String layout,
+                                  String imageUrl, String startAt, String endAt, AuctionStatus status,
+-                                 AuctionStatus.Phase phase, long startPrice, Long currentPrice) {
++                                 AuctionStatus.Phase phase, long startPrice, long step, Long currentPrice) {
+         static AuctionSummary from(AuctionSnapshot row) {
+             return new AuctionSummary(row.auctionId(), row.listingId(), row.title(), row.community(), row.area(), row.layout(),
+                     row.imageUrl(), AuctionTime.format(row.startAt()), AuctionTime.format(row.endAt()),
+-                    row.status(), row.phase(), row.startPrice(), row.currentPrice());
++                    row.status(), row.phase(), row.startPrice(), row.step(), row.currentPrice());
+         }
+     }
+ 
+diff --git a/src/main/java/com/example/propertyauction/auth/web/LoginController.java b/src/main/java/com/example/propertyauction/auth/web/LoginController.java
+index 6884fd2..702fd1d 100644
+--- a/src/main/java/com/example/propertyauction/auth/web/LoginController.java
++++ b/src/main/java/com/example/propertyauction/auth/web/LoginController.java
+@@ -44,6 +44,7 @@ public class LoginController {
+         }
+ 
+         session.setAttribute("userId", user.id());
++        session.setAttribute("username", user.username());
+         session.setAttribute("role", user.role());
+         return ResponseEntity.ok(new LoginResponse(user.id(),user.username(),user.role()));
+     }
+diff --git a/src/main/java/com/example/propertyauction/auth/web/SessionController.java b/src/main/java/com/example/propertyauction/auth/web/SessionController.java
+new file mode 100644
+index 0000000..de0200e
+--- /dev/null
++++ b/src/main/java/com/example/propertyauction/auth/web/SessionController.java
+@@ -0,0 +1,39 @@
++package com.example.propertyauction.auth.web;
++
++import jakarta.servlet.http.HttpServletRequest;
++import jakarta.servlet.http.HttpSession;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class SessionController {
++
++    @GetMapping("/api/session")
++    public ResponseEntity<Map<String, Object>> current(HttpServletRequest request) {
++        HttpSession session = request.getSession(false);
++        if (session == null || session.getAttribute("userId") == null) {
++            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
++                    "code", "UNAUTHENTICATED",
++                    "message", "请先登录"));
++        }
++        Map<String, Object> body = new LinkedHashMap<>();
++        body.put("userId", session.getAttribute("userId"));
++        body.put("username", session.getAttribute("username"));
++        body.put("role", session.getAttribute("role"));
++        return ResponseEntity.ok(body);
++    }
++
++    @PostMapping("/api/logout")
++    public ResponseEntity<Void> logout(HttpServletRequest request) {
++        HttpSession session = request.getSession(false);
++        if (session != null) {
++            session.invalidate();
++        }
++        return ResponseEntity.noContent().build();
++    }
++}
+diff --git a/src/main/java/com/example/propertyauction/listing/web/ReviewController.java b/src/main/java/com/example/propertyauction/listing/web/ReviewController.java
+index 230d7a4..5833fc3 100644
+--- a/src/main/java/com/example/propertyauction/listing/web/ReviewController.java
++++ b/src/main/java/com/example/propertyauction/listing/web/ReviewController.java
+@@ -42,13 +42,13 @@ public class ReviewController {
+         return reviews.unpublish(RequestIds.requirePositive(auctionId, "auctionId"));
+     }
+ 
+-    public record PendingListing(long listingId, long auctionId, long sellerId, AuctionStatus status, String title,
+-                                 String address, String community, BigDecimal area, String layout, String imageUrl, long startPrice,
+-                                 long step, String startAt, String endAt) {
++    public record PendingListing(long listingId, long auctionId, long sellerId, String sellerName, AuctionStatus status,
++                                 String title, String address, String community, BigDecimal area, String layout,
++                                 String imageUrl, long startPrice, long step, String startAt, String endAt) {
+         static PendingListing from(AuctionSnapshot row) {
+-            return new PendingListing(row.listingId(), row.auctionId(), row.sellerId(), row.status(), row.title(),
+-                    row.address(), row.community(), row.area(), row.layout(), row.imageUrl(), row.startPrice(), row.step(),
+-                    AuctionTime.format(row.startAt()), AuctionTime.format(row.endAt()));
++            return new PendingListing(row.listingId(), row.auctionId(), row.sellerId(), row.sellerName(), row.status(),
++                    row.title(), row.address(), row.community(), row.area(), row.layout(), row.imageUrl(),
++                    row.startPrice(), row.step(), AuctionTime.format(row.startAt()), AuctionTime.format(row.endAt()));
+         }
+     }
+ }
