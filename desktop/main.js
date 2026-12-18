@@ -359,6 +359,8 @@ async function ensureServices() {
         DB_URL: `jdbc:mysql://127.0.0.1:${MYSQL_PORT}/property_auction`,
         DB_USERNAME: "root",
         DB_PASSWORD: "",
+        // 安装包不内置 Redis；默认关闭搜索缓存（回源 MySQL），需要时用环境变量显式开启。
+        AUCTION_SEARCH_CACHE_ENABLED: process.env.AUCTION_SEARCH_CACHE_ENABLED || "false",
       },
     });
     if (!(await waitForPort(BACKEND_PORT, 180000, "正在启动后端"))) {

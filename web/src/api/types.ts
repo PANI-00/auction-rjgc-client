@@ -75,6 +75,8 @@ export interface AuctionDetail extends AuctionSummary {
   address: string;
   serverTime: string; // 以服务器时间为准，避免本机时钟漂移
   minNextPrice: number | null; // 仅 OPEN 返回，可能为 null
+  /** FR-24：单次加价上限（PR #3 合并后 OPEN 返回）；旧后端无此字段时不限制上限。 */
+  maxNextPrice?: number | null;
   leader: Leader | null;
   result: Result | null;
   /** 卖方用户名。后端已于 docs/BACKEND_CHANGES.md 在 AuctionDetail 中暴露。 */
@@ -222,6 +224,7 @@ export interface ApiErrorBody {
   field?: string;
   currentPrice?: number;
   minNextPrice?: number;
+  maxNextPrice?: number;
   retryAfterSeconds?: number;
 }
 

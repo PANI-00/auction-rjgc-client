@@ -17,7 +17,7 @@
 - **业务规则层**：`lib/phase.ts` 负责阶段推导，`lib/bidding.ts` 负责最低报价，`lib/permissions.ts` 负责角色边界，页面不重复写规则。
 - **数据层**：`api/client.ts` 统一 fetch、错误映射、Cookie 会话；TanStack Query 负责缓存、并发与刷新。
 - **视觉层**：A/B 两套主题只通过 CSS token 切换；组件层统一 Button / Input / Select / Dialog / TabBar 等。
-- **质量层**：TypeScript 严格检查 + Vitest / Testing Library，共 **155 个测试**。
+- **质量层**：TypeScript 严格检查 + Vitest / Testing Library，共 **160 个测试**。
 
 一句话：**用一套 React 代码同时支撑浏览器网页端和 Electron 桌面端，业务规则集中、角色边界清晰、视觉和交互可验收。**
 
@@ -211,7 +211,7 @@ TanStack Query 负责：
 
 ```text
 32 个测试文件
-155 个测试通过
+160 个测试通过
 npm run typecheck 通过
 npm run build 通过
 ```
@@ -309,7 +309,7 @@ npm run dev
 
 后端没有 `/api/me/purchases`，摘要里也没有 winner。所以先取 SOLD 列表，再并发拉详情，按 winner 过滤；并发上限 4，详情走 Query 缓存。
 
-### Q7：测试为什么是 155 个？
+### Q7：测试为什么是 160 个？
 
 纯逻辑、组件、页面、路由四层都有覆盖；重点覆盖权限、阶段、出价、交易 tab、上传、收藏足迹。不是只测“能渲染”。
 
@@ -342,9 +342,9 @@ npm run dev
 | 测试 | `cd web && npm test` |
 | 类型检查 | `cd web && npm run typecheck` |
 | 截图 | `web/screenshots/` |
-| 安装包 | `release/LotAuction-Setup-1.1.0.exe` |
+| 安装包 | `release/LotAuction-Setup-1.2.0.exe` |
 | 最终检查表 | `docs/FINAL_CHECKLIST.md` |
-| GitHub Release | `v1.1.0` |
+| GitHub Release | `v1.2.0` |
 
 ---
 
@@ -355,7 +355,7 @@ npm run dev
 - 把竞拍规则、权限、阶段收敛到可测试的 `lib/`；
 - 用统一 API 层和 Query 缓存保证数据一致；
 - 用 token 化组件库支撑 A/B 两套视觉；
-- 用 155 个测试把关键边界锁住；
+- 用 160 个测试把关键边界锁住；
 - 同一套代码同时服务浏览器与 Electron。
 
 谢谢老师，欢迎提问。

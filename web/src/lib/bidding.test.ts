@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  maximumNextPrice,
   minimumNextPrice,
   quickBidOptions,
   validateBidAmount,
@@ -77,6 +78,42 @@ describe('validateBidAmount · 校验顺序', () => {
 
   it('后续出价等于 currentPrice + step 时通过', () => {
     expect(validateBidAmount(140, laterBid)).toEqual({ ok: true });
+  });
+});
+
+describe('maximumNextPrice / TOO_HIGH（FR-24）', () => {
+  const cappedBid: BidDetail = {
+    startPrice: 100,
+    step: 10,
+    currentPrice: 130,
+    maxNextPrice: 230,
+  };
+
+  it('读取详情返回的 maxNextPrice；缺省时返回 null', () => {
+    expect(maximumNextPrice(cappedBid)).toBe(230);
+    expect(maximumNextPrice(laterBid)).toBeNull();
+  });
+
+  it('超过上限返回 TOO_HIGH 并带 maxNext', () => {
+    expect(validateBidAmount(240, cappedBid)).toEqual({
+      ok: false,
+      code: 'TOO_HIGH',
+      minNext: 140,
+      maxNext: 230,
+    });
+  });
+
+  it('恰好等于上限通过；旧后端没有 maxNextPrice 时不限制上限', () => {
+    expect(validateBidAmount(230, cappedBid)).toEqual({ ok: true });
+    expect(validateBidAmount(500, laterBid)).toEqual({ ok: true });
+  });
+
+  it('TOO_HIGH 在 INVALID_STEP 之后判断', () => {
+    expect(validateBidAmount(235, cappedBid)).toEqual({
+      ok: false,
+      code: 'INVALID_STEP',
+      minNext: 140,
+    });
   });
 });
 

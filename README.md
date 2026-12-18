@@ -41,7 +41,7 @@ npm run build      # 产物在 web/dist
 
 ## 最终交付
 
-- 安装包：`release\LotAuction-Setup-1.1.0.exe`
+- 安装包：`release\LotAuction-Setup-1.2.0.exe`
 - 启动器：`落槌.exe`（放在仓库根目录，双击启动 MySQL / 后端 / Electron）
 - Web 产物：`web/dist/`
 - 后端 jar：`release-runtime/backend.jar`
@@ -83,6 +83,7 @@ npm run dist
 - 后端暂未提供 `bidCount`，出价次数由前端按出价记录推导。
 - 后端暂未提供 `/api/me/purchases`；“我买到的”通过场次列表取 SOLD、再并发拉取详情并按成交人过滤，详情请求并发上限为 4。
 - 开发模式上传图片写入 `.local/uploads`；安装版写入 Electron `userData/uploads`。`/api/uploads` 由桌面端主进程或前端开发代理处理，不经过后端。
+- 后端 main 已接入 Redis 搜索旁路缓存，但安装包不内置 Redis：桌面端默认以 `AUCTION_SEARCH_CACHE_ENABLED=false` 启动后端（回源 MySQL）；本机有 Redis 时可设置该环境变量为 `true` 开启。
 - 前端最低可报价、加价步长为预校验，最终以服务端校验为准；后端调整规则时需同步前端 `lib/bidding.ts`。
 - GUI 动效与真实设备上的窗口拖拽手感未逐项在真机验收；已通过 Electron 冒烟测试与安装版截图验证基本可用。
 

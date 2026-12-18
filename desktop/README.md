@@ -12,7 +12,7 @@ npm start
 
 `prestart` 会先执行 `npm --prefix ../web run build`，确保 `web/dist` 是最新产物。开发模式后端地址为 `http://127.0.0.1:8051`。
 
-如果已经拿到 `release\LotAuction-Setup-1.1.0.exe`，直接安装即可；安装版自带 JRE、MySQL 和后端，首次启动监听 `33306` / `18051`，不依赖仓库目录。
+如果已经拿到 `release\LotAuction-Setup-1.2.0.exe`，直接安装即可；安装版自带 JRE、MySQL 和后端，首次启动监听 `33306` / `18051`，不依赖仓库目录。
 
 首次安装 Electron 较慢；网络受限时可使用镜像：
 

@@ -7,6 +7,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   FORBIDDEN: '当前角色无权访问',
   INVALID_CREDENTIALS: '用户名或密码错误',
   PRICE_TOO_LOW: '报价低于最低可报价',
+  PRICE_TOO_HIGH: '单次加价不能超过 10 个步长',
   ALREADY_LEADING: '当前账号已是领先者',
   INVALID_STEP: '报价与起拍价的差额必须为加价步长的整数倍',
   BID_CONFLICT: '出价人数较多，请刷新行情后重试',
@@ -36,6 +37,7 @@ export class ApiError extends Error {
   readonly field?: string;
   readonly currentPrice?: number;
   readonly minNextPrice?: number;
+  readonly maxNextPrice?: number;
   readonly retryAfterSeconds?: number;
   /** 发起请求的 API path（不含 /api 前缀），用于区分登录/会话接口的 401。 */
   readonly path?: string;
@@ -48,6 +50,7 @@ export class ApiError extends Error {
     this.field = body.field;
     this.currentPrice = body.currentPrice;
     this.minNextPrice = body.minNextPrice;
+    this.maxNextPrice = body.maxNextPrice;
     this.retryAfterSeconds = body.retryAfterSeconds;
     this.path = path;
   }

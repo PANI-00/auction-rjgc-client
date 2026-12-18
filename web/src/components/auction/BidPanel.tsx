@@ -4,6 +4,7 @@ import type { AuctionDetail } from '../../api/types';
 import { ApiError, errorMessage } from '../../api/errors';
 import { usePlaceBid, queryKeys } from '../../api/hooks';
 import {
+  maximumNextPrice,
   minimumNextPrice,
   quickBidOptions,
   validateBidAmount,
@@ -33,6 +34,8 @@ function validationMessage(result: Extract<BidValidation, { ok: false }>): strin
       return `报价过低，最低可报 ${formatYuan(result.minNext ?? 0)}`;
     case 'INVALID_STEP':
       return '报价与起拍价的差额必须为加价步长的整数倍';
+    case 'TOO_HIGH':
+      return `报价过高，最高可报 ${formatYuan(result.maxNext ?? 0)}`;
     default:
       return '出价不合法';
   }
@@ -45,6 +48,7 @@ function BidPanelActive({ auctionId, detail, view }: BidPanelProps) {
   const [clientError, setClientError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverMinNext, setServerMinNext] = useState<number | null>(null);
+  const [serverMaxNext, setServerMaxNext] = useState<number | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
@@ -53,14 +57,16 @@ function BidPanelActive({ auctionId, detail, view }: BidPanelProps) {
     return () => window.clearTimeout(timer);
   }, [success]);
 
-  // 服务端 409 返回的 minNextPrice 优先于详情缓存；换算回等价 detail 供纯函数复用。
+  // 服务端 409 返回的 minNextPrice / maxNextPrice 优先于详情缓存；换算回等价 detail 供纯函数复用。
   const effectiveDetail: BidDetail = {
     startPrice: detail.startPrice,
     step: detail.step,
     currentPrice:
       serverMinNext !== null ? serverMinNext - detail.step : detail.currentPrice,
+    maxNextPrice: serverMaxNext ?? detail.maxNextPrice ?? null,
   };
   const minNext = serverMinNext ?? minimumNextPrice(detail);
+  const maxNext = maximumNextPrice(effectiveDetail);
   const quickOptions = quickBidOptions(effectiveDetail);
   const error = clientError ?? serverError;
   const liveAmount = amount.trim() ? formatYuan(Number(amount)) : '';
@@ -95,6 +101,8 @@ function BidPanelActive({ auctionId, detail, view }: BidPanelProps) {
         onSuccess: () => {
           setAmount('');
           setSuccess(true);
+          setServerMinNext(null);
+          setServerMaxNext(null);
           showToast('出价成功', 'success');
           invalidate();
         },
@@ -108,7 +116,21 @@ function BidPanelActive({ auctionId, detail, view }: BidPanelProps) {
             case 'PRICE_TOO_LOW': {
               const next = mutationError.minNextPrice ?? minNext;
               setServerMinNext(next);
+              if (typeof mutationError.maxNextPrice === 'number') {
+                setServerMaxNext(mutationError.maxNextPrice);
+              }
               setServerError(`报价过低，最低可报 ${formatYuan(next)}`);
+              invalidate();
+              break;
+            }
+            case 'PRICE_TOO_HIGH': {
+              const cap = mutationError.maxNextPrice ?? maxNext;
+              if (typeof cap === 'number') setServerMaxNext(cap);
+              setServerError(
+                cap !== null
+                  ? `报价过高，最高可报 ${formatYuan(cap)}`
+                  : errorMessage(mutationError)
+              );
               invalidate();
               break;
             }
@@ -143,7 +165,11 @@ function BidPanelActive({ auctionId, detail, view }: BidPanelProps) {
       <div className="bid-panel-head">
         <span className="bid-panel-title">参与竞拍</span>
         {view.showMinNext ? (
-          <span className="bid-min-next">最低可报 {formatYuan(minNext)}</span>
+          <span className="bid-min-next">
+            {maxNext !== null
+              ? `可报 ${formatYuan(minNext)} – ${formatYuan(maxNext)}`
+              : `最低可报 ${formatYuan(minNext)}`}
+          </span>
         ) : null}
       </div>
 

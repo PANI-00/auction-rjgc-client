@@ -110,4 +110,32 @@ describe('BidPanel', () => {
 
     client.clear();
   });
+
+  it('超过 maxNextPrice 时前端就地拦截，不发请求', () => {
+    const cappedDetail: AuctionDetail = {
+      ...baseDetail,
+      currentPrice: 1_000_000,
+      minNextPrice: 1_010_000,
+      maxNextPrice: 1_100_000,
+    };
+    const view = deriveAuctionView(cappedDetail, Date.now(), bidder);
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const client = createQueryClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <BidPanel auctionId={1} detail={cappedDetail} view={view} />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText('可报 ¥1,010,000 – ¥1,100,000')).not.toBeNull();
+    fireEvent.change(screen.getByLabelText('出价金额'), {
+      target: { value: '1110000' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '提交出价' }));
+
+    expect(screen.getByRole('alert').textContent).toContain('报价过高，最高可报 ¥1,100,000');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    client.clear();
+  });
 });

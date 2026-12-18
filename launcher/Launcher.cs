@@ -282,10 +282,14 @@ namespace LotLauncher
                     "\n\n请确认 release-runtime\\backend.jar 与 jre 没有被删除。");
             }
             string log = Path.Combine(logs, "backend.log");
+            string cacheEnabled = String.Equals(
+                Environment.GetEnvironmentVariable("AUCTION_SEARCH_CACHE_ENABLED"),
+                "true", StringComparison.OrdinalIgnoreCase) ? "true" : "false";
             RunDetached("cmd.exe",
                 "/c \"\"" + java + "\" -jar \"" + jar + "\" --server.port=8051 --server.address=127.0.0.1" +
                 " --spring.datasource.url=jdbc:mysql://127.0.0.1:3306/property_auction" +
-                " --spring.datasource.username=root --spring.datasource.password= > \"" + log + "\" 2>&1\"",
+                " --spring.datasource.username=root --spring.datasource.password=" +
+                " --auction.search-cache.enabled=" + cacheEnabled + " > \"" + log + "\" 2>&1\"",
                 root);
             if (!WaitPort(8051, 150, "正在启动后端"))
             {

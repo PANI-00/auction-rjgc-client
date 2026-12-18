@@ -1,8 +1,8 @@
-﻿# Builds release\LotAuction-Setup-1.1.0.exe as a self-contained Windows installer.
+﻿# Builds release\LotAuction-Setup-1.2.0.exe as a self-contained Windows installer.
 # Includes Electron, the Spring Boot jar, a trimmed JRE, and portable MySQL.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = "1.1.0"
+$version = "1.2.0"
 $runtime = Join-Path $root "release-runtime"
 $release = Join-Path $root "release"
 $unpacked = Join-Path $release "win-unpacked"
@@ -44,6 +44,20 @@ if (-not $backendHead -or -not $originMain -or $backendHead -ne $originMain) {
 }
 $backendCommit = (git -C $backendRoot rev-parse --short HEAD).Trim()
 if (-not $backendCommit) { throw "Could not read backend commit." }
+$requiredDb = @(
+  "schema.sql",
+  "demo-user.sql",
+  "migrate-auction-withdrawn.sql",
+  "migrate-property-community.sql",
+  "migrate-auction-anti-sniping.sql",
+  "migrate-auction-search-cache.sql",
+  "migrate-login-lockout.sql"
+)
+foreach ($name in $requiredDb) {
+  if (-not (Test-Path (Join-Path $backendRoot "db\$name"))) {
+    throw "Backend db script missing: $name"
+  }
+}
 $mavenSettings = Join-Path $backendRoot ".local\maven-settings.xml"
 Push-Location $backendRoot
 try {
@@ -102,7 +116,7 @@ Copy-Item (Join-Path $root "desktop\assets\icon.ico"), (Join-Path $root "desktop
 @'
 {
   "name": "lot-auction-desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Lot Auction desktop",
   "main": "main.js"
 }
@@ -136,4 +150,5 @@ $hash = (Get-FileHash $installer -Algorithm SHA256).Hash
 "$hash  LotAuction-Setup-$version.exe" | Set-Content -Encoding ascii (Join-Path $release "SHA256.txt")
 Write-Host "Backend commit: $backendCommit"
 Write-Host "SHA256: $hash"
+
 
