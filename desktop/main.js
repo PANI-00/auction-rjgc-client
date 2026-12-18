@@ -196,6 +196,17 @@ const runtime = IS_PACKAGED ? {
   logs: path.join(app.getPath("userData"), "logs"),
 } : null;
 
+function backendCommit() {
+  try {
+    const file = IS_PACKAGED
+      ? path.join(RESOURCES, "backend", "backend.commit")
+      : path.join(__dirname, "..", "release-runtime", "backend.commit");
+    return fs.readFileSync(file, "utf8").trim();
+  } catch {
+    return "";
+  }
+}
+
 function splashHtml() {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   html,body{margin:0;height:100%;background:#0b0a08;color:#f2ece1;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;overflow:hidden}
@@ -318,14 +329,20 @@ async function ensureServices() {
       throw new Error(`MySQL 未能在 60 秒内启动。\n请查看日志：${path.join(runtime.logs, "mysql.log")}`);
     }
   }
+  const mysql = path.join(runtime.mysqlDir, "bin", "mysql.exe");
   const marker = path.join(runtime.mysqlData, ".seeded");
   if (!fs.existsSync(marker)) {
     setSplash("正在写入演示数据…");
-    const mysql = path.join(runtime.mysqlDir, "bin", "mysql.exe");
     runSql(mysql, path.join(runtime.dbDir, "schema.sql"));
     runSql(mysql, path.join(runtime.dbDir, "demo-user.sql"));
     runSql(mysql, path.join(runtime.dbDir, "demo-data.sql"));
     fs.writeFileSync(marker, new Date().toISOString(), "utf8");
+  }
+  const migrations = fs.readdirSync(runtime.dbDir)
+    .filter((name) => /^migrate-.*\.sql$/.test(name))
+    .sort();
+  for (const name of migrations) {
+    runSql(mysql, path.join(runtime.dbDir, name));
   }
   if (!(await portOpen(BACKEND_PORT))) {
     setSplash("正在启动后端…");
@@ -501,7 +518,11 @@ app.on("before-quit", () => {
   if (IS_PACKAGED) stopServices();
 });
 
-ipcMain.handle("app:get-state", () => settings);
+ipcMain.handle("app:get-state", () => ({
+  ...settings,
+  backendCommit: backendCommit(),
+  backendUrl: BACKEND.origin,
+}));
 
 ipcMain.handle("app:set-theme", (_event, theme) => {
   if (!THEMES.has(theme) || theme === settings.theme) return settings;

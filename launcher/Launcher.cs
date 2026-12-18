@@ -152,6 +152,7 @@ namespace LotLauncher
                 {
                     StartMysql();
                 }
+                RunMigrations();
                 if (!PortOpen(8051))
                 {
                     StartBackend();
@@ -215,26 +216,49 @@ namespace LotLauncher
             }
         }
 
+        private string DbDir()
+        {
+            string runtimeDb = Path.Combine(root, "release-runtime", "db");
+            if (Directory.Exists(runtimeDb)) return runtimeDb;
+            string sibling = Path.Combine(root, "..", "auction-rjgc", "db");
+            if (Directory.Exists(sibling)) return sibling;
+            return Path.Combine(root, "db");
+        }
+
+        private string DemoDataFile()
+        {
+            string runtimeDemo = Path.Combine(root, "release-runtime", "db", "demo-data.sql");
+            if (File.Exists(runtimeDemo)) return runtimeDemo;
+            return Path.Combine(root, "db", "demo-data.sql");
+        }
+
         private void SeedDatabase()
         {
             SetStatus("正在写入演示数据…");
-            string db = Path.Combine(root, "db");
-            string[] scripts = new string[]
-            {
-                "schema.sql",
-                "migrate-auction-withdrawn.sql",
-                "migrate-property-community.sql",
-                "demo-user.sql",
-                "demo-data.sql",
-            };
-            foreach (string name in scripts)
+            string db = DbDir();
+            foreach (string name in new string[] { "schema.sql", "demo-user.sql" })
             {
                 string file = Path.Combine(db, name);
-                if (!File.Exists(file)) continue;
+                if (!File.Exists(file)) throw new Exception("找不到数据库脚本：" + file);
                 RunSql(file);
             }
+            string demoData = DemoDataFile();
+            if (!File.Exists(demoData)) throw new Exception("找不到演示数据脚本：" + demoData);
+            RunSql(demoData);
             File.WriteAllText(Path.Combine(root, ".local", "mysql-data", ".seeded"),
                 DateTime.Now.ToString("o"));
+        }
+
+        private void RunMigrations()
+        {
+            string db = DbDir();
+            if (!Directory.Exists(db)) return;
+            string[] migrations = Directory.GetFiles(db, "migrate-*.sql");
+            Array.Sort(migrations, StringComparer.Ordinal);
+            foreach (string file in migrations)
+            {
+                RunSql(file);
+            }
         }
 
         private void RunSql(string file)

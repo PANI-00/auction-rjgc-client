@@ -9,8 +9,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   PRICE_TOO_LOW: '报价低于最低可报价',
   ALREADY_LEADING: '当前账号已是领先者',
   INVALID_STEP: '报价与起拍价的差额必须为加价步长的整数倍',
+  BID_CONFLICT: '出价人数较多，请刷新行情后重试',
   ENDED: '场次已截止',
   NOT_STARTED: '场次尚未开始',
+  USERNAME_TAKEN: '用户名已被占用',
+  LOGIN_LOCKED: '密码连续错误，登录已冻结，请稍后重试',
   AUCTION_NOT_FOUND: '场次不存在或尚未上架',
   LISTING_NOT_FOUND: '房源不存在',
   LISTING_NOT_EDITABLE: '只有已驳回的房源可以修改',
@@ -33,6 +36,7 @@ export class ApiError extends Error {
   readonly field?: string;
   readonly currentPrice?: number;
   readonly minNextPrice?: number;
+  readonly retryAfterSeconds?: number;
   /** 发起请求的 API path（不含 /api 前缀），用于区分登录/会话接口的 401。 */
   readonly path?: string;
 
@@ -44,6 +48,7 @@ export class ApiError extends Error {
     this.field = body.field;
     this.currentPrice = body.currentPrice;
     this.minNextPrice = body.minNextPrice;
+    this.retryAfterSeconds = body.retryAfterSeconds;
     this.path = path;
   }
 }

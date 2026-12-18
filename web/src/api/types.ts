@@ -93,6 +93,8 @@ export interface BidReceipt {
   amount: number;
   leader: Leader;
   acceptedAt: string;
+  endAt?: string;
+  extended?: boolean;
 }
 
 /** AuctionController.BidHistoryEntry。 */
@@ -220,6 +222,7 @@ export interface ApiErrorBody {
   field?: string;
   currentPrice?: number;
   minNextPrice?: number;
+  retryAfterSeconds?: number;
 }
 
 /** 场次列表查询参数（AuctionController.list / AuctionSearch 的 filters）。 */

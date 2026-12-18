@@ -60,6 +60,7 @@ export async function request<T>(method: HttpMethod, path: string, body?: unknow
         field: err.field,
         currentPrice: typeof err.currentPrice === 'number' ? err.currentPrice : undefined,
         minNextPrice: typeof err.minNextPrice === 'number' ? err.minNextPrice : undefined,
+        retryAfterSeconds: typeof err.retryAfterSeconds === 'number' ? err.retryAfterSeconds : undefined,
       },
       path,
     );

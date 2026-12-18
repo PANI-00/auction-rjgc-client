@@ -190,7 +190,7 @@ function inject(state) {
         </section>
         <section>
           <h4>关于</h4>
-          <p class="dt-about">落槌 · 商品房竞拍<br>桌面版 1.0.0<br>后端 http://localhost:8051</p>
+          <p class="dt-about">落槌 · 商品房竞拍<br>桌面版 1.1.0<br>后端 ${state.backendUrl || "http://localhost:8051"}${state.backendCommit ? " · " + state.backendCommit : ""}</p>
         </section>
       </div>
     </aside>`;
@@ -284,6 +284,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const state = await api.getState();
     inject(state);
   } catch {
-    inject({ theme: "b", zoom: 1, reduceMotion: false });
+    inject({ theme: "b", zoom: 1, reduceMotion: false, backendUrl: "http://localhost:8051", backendCommit: "" });
   }
 });

@@ -5,6 +5,7 @@ import type { AuctionDetail, BidHistoryEntry } from '../api/types';
 import { ApiError } from '../api/errors';
 import { endpoints } from '../api/endpoints';
 import { queryKeys } from '../api/hooks';
+import { useAuctionEvents } from '../api/useAuctionEvents';
 import { BidPanel } from '../components/auction/BidPanel';
 import { Countdown } from '../components/ui/Countdown';
 import { LeadingNotice } from '../components/ui/LeadingNotice';
@@ -280,6 +281,7 @@ export function AuctionDetailPage() {
   const validId = Number.isSafeInteger(auctionId) && auctionId > 0;
   const viewer = useSessionStore((state) => state.viewer);
   const pageVisible = usePageVisible();
+  const liveRef = useRef(false);
 
   const detailQuery = useQuery({
     queryKey: queryKeys.auction(auctionId),
@@ -289,13 +291,17 @@ export function AuctionDetailPage() {
       if (!pageVisible) return false;
       const phase = query.state.data?.phase;
       if (phase && isTerminalPhase(phase)) return false;
-      return 3_000;
+      return liveRef.current ? 15_000 : 3_000;
     },
     refetchIntervalInBackground: false,
   });
 
   const detail = detailQuery.data;
   const terminal = detail ? isTerminalPhase(detail.phase) : false;
+  const live = useAuctionEvents(auctionId, validId && Boolean(detail) && !terminal && !detailQuery.isError);
+  useEffect(() => {
+    liveRef.current = live;
+  }, [live]);
 
   useEffect(() => {
     if (detail) recordHistory(detail.auctionId);
@@ -305,7 +311,7 @@ export function AuctionDetailPage() {
     queryKey: queryKeys.bidHistory(auctionId),
     queryFn: () => endpoints.getBidHistory(auctionId),
     enabled: validId && Boolean(detail),
-    refetchInterval: pageVisible && !terminal ? 3_000 : false,
+    refetchInterval: pageVisible && !terminal ? (live ? 15_000 : 3_000) : false,
     refetchIntervalInBackground: false,
   });
 
@@ -339,21 +345,23 @@ export function AuctionDetailPage() {
     );
   }
 
-  if (detailQuery.isError && !detailQuery.data) {
+  if (detailQuery.isError) {
     if (detailQuery.error instanceof ApiError && detailQuery.error.status === 404) {
       return <ErrorPage code={404} />;
     }
-    return (
-      <div className="page-shell">
-        <StateView
-          status="error"
-          error={detailQuery.error}
-          onRetry={() => {
-            void detailQuery.refetch();
-          }}
-        />
-      </div>
-    );
+    if (!detailQuery.data) {
+      return (
+        <div className="page-shell">
+          <StateView
+            status="error"
+            error={detailQuery.error}
+            onRetry={() => {
+              void detailQuery.refetch();
+            }}
+          />
+        </div>
+      );
+    }
   }
 
   if (!detail || !view) return null;
