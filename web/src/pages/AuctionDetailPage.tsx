@@ -17,7 +17,7 @@ import { Surface } from '../components/ui/Surface';
 import { Button } from '../components/ui/Button';
 import { ArrowLeft, Heart, ImageOff, MapPin } from '../components/icons';
 import { minimumNextPrice } from '../lib/bidding';
-import { computeServerOffset, formatDateTime, serverNow } from '../lib/datetime';
+import { computeServerOffset, formatDateTime, formatDateTimeSeconds, serverNow } from '../lib/datetime';
 import { deriveAuctionView, isTerminalPhase, type AuctionView } from '../lib/phase';
 import { formatYuan } from '../lib/money';
 import { safeImageSrc } from '../lib/safeUrl';
@@ -105,6 +105,10 @@ export function AuctionDetailView({
   const amount = detail.currentPrice ?? detail.startPrice;
   const otherMinNext = detail.minNextPrice ?? minimumNextPrice(detail);
   const lotNo = String(detail.auctionId).padStart(2, '0');
+  // 后端按 acceptedAt/id 升序返回历史，最新一条（最高价）在最后；按最高金额定位高亮行。
+  const topBidId = history.length
+    ? history.reduce((best, bid) => (bid.amount >= best.amount ? bid : best)).bidId
+    : null;
 
   return (
     <div
@@ -254,12 +258,12 @@ export function AuctionDetailView({
               <p className="history-empty">暂无有效出价</p>
             ) : (
               <ol className="history-list">
-                {history.map((bid, index) => (
-                  <li key={bid.bidId} className={`history-row${index === 0 ? ' is-top' : ''}`}>
+                {history.map((bid) => (
+                  <li key={bid.bidId} className={`history-row${bid.bidId === topBidId ? ' is-top' : ''}`}>
                     <span className="history-dot" aria-hidden="true" />
                     <span className="history-who">
                       {bid.bidder.displayName}
-                      <small>{formatDateTime(bid.acceptedAt)}</small>
+                      <small>{formatDateTimeSeconds(bid.acceptedAt)}</small>
                     </span>
                     <span className="history-amount" data-numeric>
                       {formatYuan(bid.amount)}

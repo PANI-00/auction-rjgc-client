@@ -58,6 +58,17 @@ const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
   hourCycle: 'h23',
 });
 
+const dateTimeSecondsFormatter = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
 /** 以北京时间展示 `YYYY-MM-DD HH:mm`；非法/空值显示“待确认”。 */
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '待确认';
@@ -67,6 +78,17 @@ export function formatDateTime(iso: string | null | undefined): string {
   const value = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((part) => part.type === type)?.value ?? '';
   return `${value('year')}-${value('month')}-${value('day')} ${value('hour')}:${value('minute')}`;
+}
+
+/** 以北京时间展示 `YYYY-MM-DD HH:mm:ss`（出价历史等需要秒级精度的场景）。 */
+export function formatDateTimeSeconds(iso: string | null | undefined): string {
+  if (!iso) return '待确认';
+  const ms = parseIsoToMs(iso);
+  if (ms === null) return '待确认';
+  const parts = dateTimeSecondsFormatter.formatToParts(new Date(ms));
+  const value = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${value('year')}-${value('month')}-${value('day')} ${value('hour')}:${value('minute')}:${value('second')}`;
 }
 
 function pad2(value: number): string {

@@ -3,7 +3,7 @@
 !include "LogicLib.nsh"
 
 !define APP_NAME "落槌"
-!define APP_VERSION "1.2.0"
+!define APP_VERSION "1.2.1"
 !define APP_EXE "落槌.exe"
 !define SOURCE_DIR "..\release\win-unpacked"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LotAuction"
@@ -16,13 +16,13 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "${APP_NAME} · 商品房竞拍"
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.2.1.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "${APP_NAME} 安装程序"
 VIAddVersionKey "CompanyName" "落槌"
 VIAddVersionKey "LegalCopyright" "落槌"
-VIAddVersionKey "FileVersion" "1.2.0.0"
-VIAddVersionKey "ProductVersion" "1.2.0.0"
+VIAddVersionKey "FileVersion" "1.2.1.0"
+VIAddVersionKey "ProductVersion" "1.2.1.0"
 
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\desktop\assets\icon.ico"

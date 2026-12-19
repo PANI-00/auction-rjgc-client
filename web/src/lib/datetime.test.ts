@@ -3,6 +3,7 @@ import {
   computeServerOffset,
   formatCountdown,
   formatDateTime,
+  formatDateTimeSeconds,
   parseIsoToMs,
   remainingMs,
   serverNow,
@@ -79,6 +80,18 @@ describe('formatDateTime', () => {
   it('空值与非法值显示待确认（“—”仅用于金额为空）', () => {
     expect(formatDateTime(null)).toBe('待确认');
     expect(formatDateTime('bad')).toBe('待确认');
+  });
+});
+
+describe('formatDateTimeSeconds', () => {
+  it('固定按北京时间展示 YYYY-MM-DD HH:mm:ss', () => {
+    expect(formatDateTimeSeconds('2026-01-01T00:00:05+08:00')).toBe('2026-01-01 00:00:05');
+    expect(formatDateTimeSeconds('2025-12-31T16:00:09Z')).toBe('2026-01-01 00:00:09');
+  });
+
+  it('空值与非法值显示待确认', () => {
+    expect(formatDateTimeSeconds(null)).toBe('待确认');
+    expect(formatDateTimeSeconds('bad')).toBe('待确认');
   });
 });
 

@@ -41,7 +41,7 @@ npm run build      # 产物在 web/dist
 
 ## 最终交付
 
-- 安装包：`release\LotAuction-Setup-1.2.0.exe`
+- 安装包：`release\LotAuction-Setup-1.2.1.exe`
 - 启动器：`落槌.exe`（放在仓库根目录，双击启动 MySQL / 后端 / Electron）
 - Web 产物：`web/dist/`
 - 后端 jar：`release-runtime/backend.jar`

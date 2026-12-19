@@ -1,7 +1,9 @@
 /* @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import type { AuctionDetail } from '../api/types';
+import { QueryClientProvider } from '@tanstack/react-query';
+import type { AuctionDetail, BidHistoryEntry } from '../api/types';
+import { createQueryClient } from '../app/providers';
 import { AuctionDetailView } from './AuctionDetailPage';
 import { deriveAuctionView } from '../lib/phase';
 import { usePrefsStore } from '../stores/prefs';
@@ -42,16 +44,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderDetail(detail: AuctionDetail, viewer = bidder) {
+function renderDetail(
+  detail: AuctionDetail,
+  viewer = bidder,
+  history: BidHistoryEntry[] = [],
+) {
   const view = deriveAuctionView(detail, Date.now(), viewer);
   return render(
-    <AuctionDetailView
-      detail={detail}
-      view={view}
-      history={[]}
-      offsetMs={0}
-      onExpire={() => undefined}
-    />,
+    <QueryClientProvider client={createQueryClient()}>
+      <AuctionDetailView
+        detail={detail}
+        view={view}
+        history={history}
+        offsetMs={0}
+        onExpire={() => undefined}
+      />
+    </QueryClientProvider>,
   );
 }
 
@@ -117,5 +125,32 @@ describe('AuctionDetailView · 终态与领先态', () => {
     const event = new MouseEvent('click', { bubbles: true });
     container.dispatchEvent(event);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('AuctionDetailView · 出价历史', () => {
+  it('高亮最高出价（最后一条），时间精确到秒', () => {
+    const history: BidHistoryEntry[] = [
+      {
+        bidId: 1,
+        bidder: { userId: 2, displayName: 'buyer_b' },
+        amount: 1_200_000,
+        acceptedAt: '2026-12-10T10:01:05+08:00',
+      },
+      {
+        bidId: 2,
+        bidder: { userId: 1, displayName: 'buyer_a' },
+        amount: 1_210_000,
+        acceptedAt: '2026-12-10T10:02:09+08:00',
+      },
+    ];
+    const { container } = renderDetail(baseDetail, bidder, history);
+    const rows = container.querySelectorAll('.history-row');
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classList.contains('is-top')).toBe(false);
+    expect(rows[1].classList.contains('is-top')).toBe(true);
+    expect(screen.getByText('2026-12-10 10:01:05')).not.toBeNull();
+    expect(screen.getByText('2026-12-10 10:02:09')).not.toBeNull();
   });
 });
