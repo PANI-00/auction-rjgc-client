@@ -342,9 +342,9 @@ npm run dev
 | 测试 | `cd web && npm test` |
 | 类型检查 | `cd web && npm run typecheck` |
 | 截图 | `web/screenshots/` |
-| 安装包 | `release/LotAuction-Setup-1.2.1.exe` |
+| 安装包 | `release/LotAuction-Setup-1.3.0.exe` |
 | 最终检查表 | `docs/FINAL_CHECKLIST.md` |
-| GitHub Release | `v1.2.1` |
+| GitHub Release | `v1.3.0` |
 
 ---
 

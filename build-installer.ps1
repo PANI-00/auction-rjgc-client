@@ -1,8 +1,8 @@
-﻿# Builds release\LotAuction-Setup-1.2.1.exe as a self-contained Windows installer.
+﻿# Builds release\LotAuction-Setup-1.3.0.exe as a self-contained Windows installer.
 # Includes Electron, the Spring Boot jar, a trimmed JRE, and portable MySQL.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = "1.2.1"
+$version = "1.3.0"
 $runtime = Join-Path $root "release-runtime"
 $release = Join-Path $root "release"
 $unpacked = Join-Path $release "win-unpacked"
@@ -116,7 +116,7 @@ Copy-Item (Join-Path $root "desktop\assets\icon.ico"), (Join-Path $root "desktop
 @'
 {
   "name": "lot-auction-desktop",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Lot Auction desktop",
   "main": "main.js"
 }

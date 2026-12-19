@@ -190,7 +190,7 @@ function inject(state) {
         </section>
         <section>
           <h4>关于</h4>
-          <p class="dt-about">落槌 · 商品房竞拍<br>桌面版 1.2.1<br>后端 ${state.backendUrl || "http://localhost:8051"}${state.backendCommit ? " · " + state.backendCommit : ""}</p>
+          <p class="dt-about">落槌 · 商品房竞拍<br>桌面版 1.3.0<br>后端 ${state.backendUrl || "http://localhost:8051"}${state.backendCommit ? " · " + state.backendCommit : ""}</p>
         </section>
       </div>
     </aside>`;
