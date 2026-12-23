@@ -39,6 +39,12 @@ npm test
 npm run build      # 产物在 web/dist
 ```
 
+## 当前交付版本
+
+- 版本：`1.3.0`（tag `v1.3.0`）
+- 安装包 `LotAuction-Setup-1.3.0.exe` 对应提交：前端 `9166cea`，后端 `wby212/auction-rjgc` `b64ef29`
+- 安装包 SHA256：`ACF211047061DE5FDD82BA13DB195448D08707D061E662BFAB2EEFBD207D8BBE`
+
 ## 最终交付
 
 - 安装包：`release\LotAuction-Setup-1.3.0.exe`
